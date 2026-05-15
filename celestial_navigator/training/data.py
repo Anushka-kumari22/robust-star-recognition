@@ -4,19 +4,19 @@ Dataset and data pipeline for star recognition training.
 Converts the companion_table (Parquet, safe replacement for pickle)
 into augmented feature vectors ready for training.
 """
+
 from __future__ import annotations
+import random
 
 import logging
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Optional
 
 import numpy as np
 import pandas as pd
 import torch
 from torch.utils.data import Dataset, DataLoader
 
-from celestial_navigator.core.constants import FOV_RADIUS, MAG_LIMIT
 from celestial_navigator.core.features import (
     extract_feature_130,
     apply_positional_noise,
@@ -29,25 +29,35 @@ log = logging.getLogger(__name__)
 
 # ── Noise configurations ───────────────────────────────────────────────────────
 
+
 @dataclass
 class NoiseConfig:
-    name:          str
-    sigma_px:      float = 0.0
-    false_rate:    float = 0.0
-    missing_rate:  float = 0.0
-    weight:        float = 1.0   # sampling weight during training
+    name: str
+    sigma_px: float = 0.0
+    false_rate: float = 0.0
+    missing_rate: float = 0.0
+    weight: float = 1.0  # sampling weight during training
 
 
 NOISE_CONFIGS: list[NoiseConfig] = [
-    NoiseConfig("clean",               sigma_px=0.0, false_rate=0.00, missing_rate=0.00, weight=1.0),
-    NoiseConfig("light_noise",         sigma_px=0.5, false_rate=0.05, missing_rate=0.10, weight=2.0),
-    NoiseConfig("medium",              sigma_px=1.0, false_rate=0.10, missing_rate=0.20, weight=2.0),
-    NoiseConfig("heavy",               sigma_px=2.0, false_rate=0.30, missing_rate=0.30, weight=1.5),
-    NoiseConfig("hard_paper_baseline", sigma_px=2.0, false_rate=0.30, missing_rate=0.30, weight=1.0),
+    NoiseConfig("clean", sigma_px=0.0, false_rate=0.00, missing_rate=0.00, weight=1.0),
+    NoiseConfig(
+        "light_noise", sigma_px=0.5, false_rate=0.05, missing_rate=0.10, weight=2.0
+    ),
+    NoiseConfig("medium", sigma_px=1.0, false_rate=0.10, missing_rate=0.20, weight=2.0),
+    NoiseConfig("heavy", sigma_px=2.0, false_rate=0.30, missing_rate=0.30, weight=1.5),
+    NoiseConfig(
+        "hard_paper_baseline",
+        sigma_px=2.0,
+        false_rate=0.30,
+        missing_rate=0.30,
+        weight=1.0,
+    ),
 ]
 
 
 # ── Safe data loading (Parquet replaces pickle) ────────────────────────────────
+
 
 def load_companion_table(artifact_dir: Path) -> pd.DataFrame:
     """
@@ -55,7 +65,7 @@ def load_companion_table(artifact_dir: Path) -> pd.DataFrame:
     Tries Parquet first (safe), falls back to pickle with a warning.
     """
     parquet_path = artifact_dir / "companion_table.parquet"
-    pickle_path  = artifact_dir / "companion_table.pkl"
+    pickle_path = artifact_dir / "companion_table.pkl"
 
     if parquet_path.exists():
         df = pd.read_parquet(parquet_path)
@@ -68,6 +78,7 @@ def load_companion_table(artifact_dir: Path) -> pd.DataFrame:
             "Convert to Parquet with: df.to_parquet('companion_table.parquet')"
         )
         import pickle
+
         with open(pickle_path, "rb") as f:
             obj = pickle.load(f)
         if isinstance(obj, pd.DataFrame):
@@ -91,6 +102,7 @@ def convert_pickle_to_parquet(artifact_dir: Path) -> None:
 
 # ── PyTorch Dataset ────────────────────────────────────────────────────────────
 
+
 class StarDataset(Dataset):
     """
     PyTorch Dataset for star identification.
@@ -113,14 +125,14 @@ class StarDataset(Dataset):
     def __init__(
         self,
         companion_table: pd.DataFrame,
-        class_to_idx:   dict[int, int],
-        noise_configs:  list[NoiseConfig] = NOISE_CONFIGS,
-        augment:        bool = True,
+        class_to_idx: dict[int, int],
+        noise_configs: list[NoiseConfig] = NOISE_CONFIGS,
+        augment: bool = True,
     ):
-        self.table        = companion_table.reset_index(drop=True)
+        self.table = companion_table.reset_index(drop=True)
         self.class_to_idx = class_to_idx
-        self.configs      = noise_configs
-        self.augment      = augment
+        self.configs = noise_configs
+        self.augment = augment
 
         # Pre-compute sampling weights
         weights = np.array([c.weight for c in noise_configs], dtype=np.float64)
@@ -141,21 +153,21 @@ class StarDataset(Dataset):
         return len(self.table)
 
     def __getitem__(self, idx: int) -> tuple[torch.Tensor, int]:
-        row    = self.table.iloc[idx]
+        row = self.table.iloc[idx]
         hip_id = int(row["hip_id"])
-        label  = self.class_to_idx[hip_id]
+        label = self.class_to_idx[hip_id]
 
-        g_ra   = float(row["guide_ra"])
-        g_dec  = float(row["guide_dec"])
-        comp_ra  = np.asarray(row["comp_ra"],  dtype=np.float32)
+        g_ra = float(row["guide_ra"])
+        g_dec = float(row["guide_dec"])
+        comp_ra = np.asarray(row["comp_ra"], dtype=np.float32)
         comp_dec = np.asarray(row["comp_dec"], dtype=np.float32)
         comp_mag = np.asarray(row["comp_mag"], dtype=np.float32)
 
         # Sample noise config
         cfg = (
-            np.random.choice(self.configs, p=self.config_probs)
+            random.choice(NOISE_CONFIGS)
             if self.augment
-            else self.configs[0]   # always clean for validation
+            else self.configs[0]  # always clean for validation
         )
 
         # Apply augmentation
@@ -176,30 +188,37 @@ class StarDataset(Dataset):
 
 def build_dataloaders(
     companion_table: pd.DataFrame,
-    class_to_idx:   dict[int, int],
-    val_fraction:   float = 0.1,
-    batch_size:     int   = 256,
-    num_workers:    int   = 2,
-    seed:           int   = 42,
+    class_to_idx: dict[int, int],
+    val_fraction: float = 0.1,
+    batch_size: int = 256,
+    num_workers: int = 2,
+    seed: int = 42,
 ) -> tuple[DataLoader, DataLoader]:
     """Split table into train/val and return DataLoaders."""
-    rng   = np.random.default_rng(seed)
-    idx   = rng.permutation(len(companion_table))
+    rng = np.random.default_rng(seed)
+    idx = rng.permutation(len(companion_table))
     n_val = int(len(companion_table) * val_fraction)
 
-    val_df   = companion_table.iloc[idx[:n_val]].reset_index(drop=True)
+    val_df = companion_table.iloc[idx[:n_val]].reset_index(drop=True)
     train_df = companion_table.iloc[idx[n_val:]].reset_index(drop=True)
 
     train_ds = StarDataset(train_df, class_to_idx, augment=True)
-    val_ds   = StarDataset(val_df,   class_to_idx, augment=False)
+    val_ds = StarDataset(val_df, class_to_idx, augment=False)
 
     train_loader = DataLoader(
-        train_ds, batch_size=batch_size, shuffle=True,
-        num_workers=num_workers, pin_memory=True, drop_last=True,
+        train_ds,
+        batch_size=batch_size,
+        shuffle=True,
+        num_workers=num_workers,
+        pin_memory=True,
+        drop_last=True,
     )
     val_loader = DataLoader(
-        val_ds, batch_size=batch_size * 2, shuffle=False,
-        num_workers=num_workers, pin_memory=True,
+        val_ds,
+        batch_size=batch_size * 2,
+        shuffle=False,
+        num_workers=num_workers,
+        pin_memory=True,
     )
     log.info(
         f"DataLoaders ready — train: {len(train_ds):,} | val: {len(val_ds):,} | "

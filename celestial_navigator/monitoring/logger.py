@@ -5,6 +5,7 @@ Production note: mount a persistent volume at settings.log_dir
 so logs survive container restarts. For cloud deployments,
 replace _flush() with a Kafka producer or CloudWatch Logs client.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -32,25 +33,25 @@ class InferenceLogger:
     """
 
     def __init__(self, log_path: Path | str, buffer_size: int = 100):
-        self._path    = Path(log_path)
-        self._buf:    list[dict] = []
-        self._buf_sz  = buffer_size
-        self._lock    = threading.Lock()
+        self._path = Path(log_path)
+        self._buf: list[dict] = []
+        self._buf_sz = buffer_size
+        self._lock = threading.Lock()
         self._path.parent.mkdir(parents=True, exist_ok=True)
 
     def record(
         self,
-        features:    NDArray,
-        top1_class:  int,
-        top1_prob:   float,
-        latency_ms:  float,
-        hip_id:      int = -1,
+        features: NDArray,
+        top1_class: int,
+        top1_prob: float,
+        latency_ms: float,
+        hip_id: int = -1,
     ) -> None:
         entry = {
-            "ts":         time.strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "feat_hash":  hashlib.md5(features.tobytes()).hexdigest()[:8],
+            "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "feat_hash": hashlib.md5(features.tobytes()).hexdigest()[:8],
             "top1_class": int(top1_class),
-            "top1_hip":   int(hip_id),
+            "top1_hip": int(hip_id),
             "confidence": round(float(top1_prob), 5),
             "latency_ms": round(float(latency_ms), 3),
         }
@@ -75,7 +76,7 @@ class InferenceLogger:
         if not self._path.exists():
             return []
         lines = self._path.read_text().splitlines()[-n_lines:]
-        return [json.loads(l) for l in lines if l.strip()]
+        return [json.loads(line) for line in lines if line.strip()]
 
     def confidence_stats(self, n_lines: int = 10_000) -> dict:
         records = self.load_recent(n_lines)
@@ -83,9 +84,9 @@ class InferenceLogger:
             return {"n": 0, "mean_confidence": None}
         confs = np.array([r["confidence"] for r in records])
         return {
-            "n":               int(len(confs)),
+            "n": int(len(confs)),
             "mean_confidence": round(float(confs.mean()), 4),
-            "p5_confidence":   round(float(np.percentile(confs, 5)), 4),
-            "p95_confidence":  round(float(np.percentile(confs, 95)), 4),
-            "pct_below_0_5":   round(float((confs < 0.5).mean()), 4),
+            "p5_confidence": round(float(np.percentile(confs, 5)), 4),
+            "p95_confidence": round(float(np.percentile(confs, 95)), 4),
+            "pct_below_0_5": round(float((confs < 0.5).mean()), 4),
         }

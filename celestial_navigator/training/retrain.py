@@ -13,6 +13,7 @@ Features:
 Run:
     python -m celestial_navigator.training.retrain
 """
+
 from __future__ import annotations
 
 import json
@@ -45,20 +46,21 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(mess
 # ── Training config ────────────────────────────────────────────────────────────
 
 TRAIN_CFG = {
-    "epochs":        80,
-    "batch_size":    256,
-    "lr_max":        3e-3,
-    "weight_decay":  1e-4,
-    "dropout":       0.25,
-    "val_fraction":  0.10,
-    "patience":      12,       # early stopping patience (epochs)
+    "epochs": 80,
+    "batch_size": 256,
+    "lr_max": 3e-3,
+    "weight_decay": 1e-4,
+    "dropout": 0.25,
+    "val_fraction": 0.10,
+    "patience": 12,  # early stopping patience (epochs)
     "label_smoothing": 0.05,
-    "n_models":      N_MODELS,
-    "seed":          42,
+    "n_models": N_MODELS,
+    "seed": 42,
 }
 
 
 # ── Core helpers ───────────────────────────────────────────────────────────────
+
 
 def set_seed(seed: int) -> None:
     torch.manual_seed(seed)
@@ -77,12 +79,13 @@ def get_device() -> torch.device:
 
 # ── Single model training ──────────────────────────────────────────────────────
 
+
 def train_one_model(
     train_loader,
     val_loader,
-    device:     torch.device,
-    model_idx:  int,
-    cfg:        dict,
+    device: torch.device,
+    model_idx: int,
+    cfg: dict,
 ) -> tuple[StarResidualModel, dict]:
     """Train one ensemble member. Returns (model, metrics_dict)."""
 
@@ -94,8 +97,7 @@ def train_one_model(
     ).to(device)
 
     log.info(
-        f"[Model {model_idx+1}/{cfg['n_models']}] "
-        f"Params: {model.count_params():,}"
+        f"[Model {model_idx+1}/{cfg['n_models']}] " f"Params: {model.count_params():,}"
     )
 
     criterion = nn.CrossEntropyLoss(label_smoothing=cfg["label_smoothing"])
@@ -114,11 +116,11 @@ def train_one_model(
     )
     scaler = GradScaler(enabled=device.type == "cuda")
 
-    best_val_loss  = float("inf")
-    best_val_acc   = 0.0
+    best_val_loss = float("inf")
+    best_val_acc = 0.0
     patience_count = 0
-    best_state     = None
-    history        = {"train_loss": [], "val_loss": [], "val_acc": []}
+    best_state = None
+    history: dict[str, list[float]] = {"train_loss": [], "val_loss": [], "val_acc": []}
 
     for epoch in range(1, cfg["epochs"] + 1):
         # ── Train ──────────────────────────────────────────────────────────
@@ -146,10 +148,10 @@ def train_one_model(
                 feats, labels = feats.to(device), labels.to(device)
                 logits = model(feats)
                 val_loss += criterion(logits, labels).item()
-                correct  += (logits.argmax(1) == labels).sum().item()
-                total    += len(labels)
+                correct += (logits.argmax(1) == labels).sum().item()
+                total += len(labels)
         val_loss /= len(val_loader)
-        val_acc   = correct / total
+        val_acc = correct / total
 
         history["train_loss"].append(train_loss)
         history["val_loss"].append(val_loss)
@@ -165,10 +167,10 @@ def train_one_model(
 
         # ── Early stopping ─────────────────────────────────────────────────
         if val_loss < best_val_loss - 1e-4:
-            best_val_loss  = val_loss
-            best_val_acc   = val_acc
+            best_val_loss = val_loss
+            best_val_acc = val_acc
             patience_count = 0
-            best_state     = {k: v.cpu().clone() for k, v in model.state_dict().items()}
+            best_state = {k: v.cpu().clone() for k, v in model.state_dict().items()}
         else:
             patience_count += 1
             if patience_count >= cfg["patience"]:
@@ -180,20 +182,27 @@ def train_one_model(
         f"[Model {model_idx+1}] Done — best val_loss={best_val_loss:.4f}, "
         f"val_acc={best_val_acc:.4f}"
     )
-    return model, {"best_val_loss": best_val_loss, "best_val_acc": best_val_acc, "history": history}
+    return model, {
+        "best_val_loss": best_val_loss,
+        "best_val_acc": best_val_acc,
+        "history": history,
+    }
 
 
 # ── ONNX export ────────────────────────────────────────────────────────────────
 
+
 def export_onnx(
-    model:     StarResidualModel,
-    out_path:  Path,
-    device:    torch.device,
+    model: StarResidualModel,
+    out_path: Path,
+    device: torch.device,
 ) -> None:
     model.eval()
     dummy = torch.zeros(1, INPUT_DIM, device=device)
     torch.onnx.export(
-        model, dummy, str(out_path),
+        model,
+        dummy,
+        str(out_path),
         input_names=["star_features"],
         output_names=["logits"],
         dynamic_axes={"star_features": {0: "batch"}, "logits": {0: "batch"}},
@@ -204,6 +213,7 @@ def export_onnx(
 
 
 # ── Main training function ─────────────────────────────────────────────────────
+
 
 def retrain_from_scratch(cfg: dict = TRAIN_CFG) -> dict:
     """
@@ -218,7 +228,7 @@ def retrain_from_scratch(cfg: dict = TRAIN_CFG) -> dict:
     Returns dict with all eval metrics.
     """
     t_start = time.time()
-    device  = get_device()
+    device = get_device()
 
     settings.model_dir.mkdir(parents=True, exist_ok=True)
     settings.artifact_dir.mkdir(parents=True, exist_ok=True)
@@ -228,17 +238,19 @@ def retrain_from_scratch(cfg: dict = TRAIN_CFG) -> dict:
 
     id_to_class_path = settings.artifact_dir / "id_to_class.json"
     if not id_to_class_path.exists():
-        raise FileNotFoundError(f"id_to_class.json not found in {settings.artifact_dir}")
-    id_to_class = {int(k): v for k, v in json.loads(id_to_class_path.read_text()).items()}
-    # id_to_class: {class_idx → hip_id}
-# class_to_idx needed by StarDataset: {hip_id → class_idx}
-    class_to_idx = {
-        hip_id: class_idx
-        for class_idx, hip_id in id_to_class.items()
+        raise FileNotFoundError(
+            f"id_to_class.json not found in {settings.artifact_dir}"
+        )
+    id_to_class = {
+        int(k): v for k, v in json.loads(id_to_class_path.read_text()).items()
     }
+    # id_to_class: {class_idx → hip_id}
+    # class_to_idx needed by StarDataset: {hip_id → class_idx}
+    class_to_idx = {hip_id: class_idx for class_idx, hip_id in id_to_class.items()}
 
     train_loader, val_loader = build_dataloaders(
-        companion_table, class_to_idx,
+        companion_table,
+        class_to_idx,
         val_fraction=cfg["val_fraction"],
         batch_size=cfg["batch_size"],
     )
@@ -249,16 +261,14 @@ def retrain_from_scratch(cfg: dict = TRAIN_CFG) -> dict:
     with mlflow.start_run(run_name=f"ensemble_{N_MODELS}x") as run:
         mlflow.log_params(cfg)
         mlflow.log_param("n_train", len(train_loader.dataset))
-        mlflow.log_param("n_val",   len(val_loader.dataset))
+        mlflow.log_param("n_val", len(val_loader.dataset))
 
-        onnx_paths  = []
+        onnx_paths = []
         all_metrics = []
 
         # ── Train each ensemble member ─────────────────────────────────
         for i in range(cfg["n_models"]):
-            model, metrics = train_one_model(
-                train_loader, val_loader, device, i, cfg
-            )
+            model, metrics = train_one_model(train_loader, val_loader, device, i, cfg)
             all_metrics.append(metrics)
 
             # Export ONNX
@@ -266,10 +276,12 @@ def retrain_from_scratch(cfg: dict = TRAIN_CFG) -> dict:
             export_onnx(model, onnx_path, device)
             onnx_paths.append(onnx_path)
 
-            mlflow.log_metrics({
-                f"model_{i+1}_val_loss": metrics["best_val_loss"],
-                f"model_{i+1}_val_acc":  metrics["best_val_acc"],
-            })
+            mlflow.log_metrics(
+                {
+                    f"model_{i+1}_val_loss": metrics["best_val_loss"],
+                    f"model_{i+1}_val_acc": metrics["best_val_acc"],
+                }
+            )
 
         # ── Generate checksums ─────────────────────────────────────────
         checksum_path = settings.model_dir / "checksums.json"
@@ -284,11 +296,13 @@ def retrain_from_scratch(cfg: dict = TRAIN_CFG) -> dict:
         mean_val_loss = np.mean([m["best_val_loss"] for m in all_metrics])
         elapsed = time.time() - t_start
 
-        mlflow.log_metrics({
-            "ensemble_mean_val_acc":  mean_val_acc,
-            "ensemble_mean_val_loss": mean_val_loss,
-            "training_time_min":      elapsed / 60,
-        })
+        mlflow.log_metrics(
+            {
+                "ensemble_mean_val_acc": mean_val_acc,
+                "ensemble_mean_val_loss": mean_val_loss,
+                "training_time_min": elapsed / 60,
+            }
+        )
 
         log.info(
             f"\n{'='*60}\n"
@@ -300,11 +314,11 @@ def retrain_from_scratch(cfg: dict = TRAIN_CFG) -> dict:
         )
 
         result = {
-            "run_id":          run.info.run_id,
-            "mean_val_acc":    mean_val_acc,
-            "mean_val_loss":   mean_val_loss,
+            "run_id": run.info.run_id,
+            "mean_val_acc": mean_val_acc,
+            "mean_val_loss": mean_val_loss,
             "training_time_s": elapsed,
-            "model_paths":     [str(p) for p in onnx_paths],
+            "model_paths": [str(p) for p in onnx_paths],
         }
 
     # ── Upload to HuggingFace Hub ──────────────────────────────────────────
@@ -317,6 +331,7 @@ def retrain_from_scratch(cfg: dict = TRAIN_CFG) -> dict:
 def _fit_drift_reference(train_loader, device: torch.device) -> None:
     """Collect features from training set and fit the drift reference."""
     from celestial_navigator.monitoring.drift import FeatureDriftMonitor
+
     log.info("Fitting drift reference distribution...")
     all_feats = []
     for feats, _ in train_loader:
@@ -334,6 +349,7 @@ def _upload_to_hub() -> None:
     """Upload artifacts folder to HuggingFace Hub."""
     try:
         from huggingface_hub import HfApi
+
         api = HfApi(token=settings.hf_token)
         api.upload_folder(
             folder_path=str(settings.artifact_dir),

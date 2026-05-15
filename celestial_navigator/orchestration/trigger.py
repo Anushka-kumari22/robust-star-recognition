@@ -5,6 +5,7 @@ Production improvement: instead of a webhook stub, this calls the
 GitHub Actions API directly to trigger the retrain workflow.
 Set GH_TOKEN and GH_REPO in environment / .env file.
 """
+
 from __future__ import annotations
 
 import json
@@ -23,8 +24,8 @@ log = logging.getLogger(__name__)
 @dataclass
 class RetrainingDecision:
     should_retrain: bool
-    reasons:        List[str] = field(default_factory=list)
-    urgency:        str       = "none"   # none | low | high | critical
+    reasons: List[str] = field(default_factory=list)
+    urgency: str = "none"  # none | low | high | critical
 
     def __str__(self) -> str:
         return (
@@ -48,16 +49,16 @@ class RetrainingOrchestrator:
     MIN_CONFIDENCE     : Mean inference confidence must stay above this.
     """
 
-    MIN_ACCURACY_HARD:  float = 0.18
+    MIN_ACCURACY_HARD: float = 0.18
     MIN_ACCURACY_CLEAN: float = 0.97
-    MAX_PSI:            float = 0.25
-    MIN_CONFIDENCE:     float = 0.50
+    MAX_PSI: float = 0.25
+    MIN_CONFIDENCE: float = 0.50
 
     def evaluate(
         self,
-        eval_results:     dict,
-        drift_report:     Optional[DriftReport] = None,
-        mean_confidence:  Optional[float]       = None,
+        eval_results: dict,
+        drift_report: Optional[DriftReport] = None,
+        mean_confidence: Optional[float] = None,
     ) -> RetrainingDecision:
         reasons, urgency = [], "none"
 
@@ -76,7 +77,9 @@ class RetrainingOrchestrator:
             urgency = "high" if urgency == "none" else urgency
 
         if mean_confidence is not None and mean_confidence < self.MIN_CONFIDENCE:
-            reasons.append(f"Mean confidence {mean_confidence:.3f} < {self.MIN_CONFIDENCE}")
+            reasons.append(
+                f"Mean confidence {mean_confidence:.3f} < {self.MIN_CONFIDENCE}"
+            )
             urgency = "low" if urgency == "none" else urgency
 
         decision = RetrainingDecision(
@@ -104,7 +107,7 @@ class RetrainingOrchestrator:
             log.warning(f"   → {r}")
 
         gh_token = os.getenv("GH_TOKEN", "")
-        gh_repo  = os.getenv("GH_REPO", "")
+        gh_repo = os.getenv("GH_REPO", "")
 
         if not gh_token or not gh_repo:
             log.warning(
@@ -114,21 +117,23 @@ class RetrainingOrchestrator:
             return False
 
         try:
-            payload = json.dumps({
-                "ref": "main",
-                "inputs": {
-                    "urgency": decision.urgency,
-                    "reasons": "; ".join(decision.reasons),
-                },
-            }).encode()
+            payload = json.dumps(
+                {
+                    "ref": "main",
+                    "inputs": {
+                        "urgency": decision.urgency,
+                        "reasons": "; ".join(decision.reasons),
+                    },
+                }
+            ).encode()
 
             req = urllib.request.Request(
                 f"https://api.github.com/repos/{gh_repo}/actions/workflows/retrain.yml/dispatches",
                 data=payload,
                 headers={
                     "Authorization": f"Bearer {gh_token}",
-                    "Accept":        "application/vnd.github+json",
-                    "Content-Type":  "application/json",
+                    "Accept": "application/vnd.github+json",
+                    "Content-Type": "application/json",
                 },
                 method="POST",
             )

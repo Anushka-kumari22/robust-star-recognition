@@ -1,4 +1,3 @@
-
 """
 Upload and download model artifacts to/from HuggingFace Hub.
 All 4 team members use this — no Kaggle dependency.
@@ -13,10 +12,7 @@ Download:
 import sys
 from pathlib import Path
 
-from huggingface_hub import (
-    HfApi,
-    snapshot_download
-)
+from huggingface_hub import HfApi, snapshot_download
 
 REPO_ID = "ANU8SHKA/robust-star-recognition-artifacts"
 
@@ -24,9 +20,7 @@ LOCAL_DIR = Path("./artifacts")
 
 
 def upload():
-
     if not LOCAL_DIR.exists() or not any(LOCAL_DIR.iterdir()):
-
         print("artifacts/ folder is empty — nothing to upload")
 
         sys.exit(1)
@@ -43,11 +37,7 @@ def upload():
 
 
 def download():
-
-    LOCAL_DIR.mkdir(
-        parents=True,
-        exist_ok=True
-    )
+    LOCAL_DIR.mkdir(parents=True, exist_ok=True)
 
     snapshot_download(
         repo_id=REPO_ID,
@@ -59,10 +49,6 @@ def download():
 
 
 if __name__ == "__main__":
-
     cmd = sys.argv[1] if len(sys.argv) > 1 else "download"
 
-    {
-        "upload": upload,
-        "download": download
-    }[cmd]()
+    {"upload": upload, "download": download}[cmd]()

@@ -2,6 +2,7 @@
 Feature extraction — identical math to training notebook.
 All functions are pure (no side effects) and fully typed.
 """
+
 from __future__ import annotations
 
 import numpy as np
@@ -12,12 +13,18 @@ from celestial_navigator.core.constants import FOV_RADIUS, N_BINS, DEG_PER_PX, I
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
+
 def angular_distance_deg(
-    ra1: float, dec1: float,
-    ra2: NDArray, dec2: NDArray,
+    ra1: float,
+    dec1: float,
+    ra2: NDArray,
+    dec2: NDArray,
 ) -> NDArray:
     """Haversine angular distance between one guide star and N companions (degrees)."""
-    ra1, dec1, ra2, dec2 = map(np.radians, [ra1, dec1, ra2, dec2])
+    ra1 = np.radians(ra1)
+    dec1 = np.radians(dec1)
+    ra2 = np.radians(ra2)
+    dec2 = np.radians(dec2)
     a = (
         np.sin((dec2 - dec1) / 2) ** 2
         + np.cos(dec1) * np.cos(dec2) * np.sin((ra2 - ra1) / 2) ** 2
@@ -32,9 +39,12 @@ def _l1_normalize(x: NDArray) -> NDArray:
 
 # ── Core feature functions ────────────────────────────────────────────────────
 
+
 def extract_radial_bins(
-    g_ra: float, g_dec: float,
-    comp_ra: NDArray, comp_dec: NDArray,
+    g_ra: float,
+    g_dec: float,
+    comp_ra: NDArray,
+    comp_dec: NDArray,
     fov: float = FOV_RADIUS,
     bins: int = N_BINS,
 ) -> NDArray:
@@ -51,21 +61,29 @@ def extract_radial_bins(
 
 
 def multiscale_feature(
-    g_ra: float, g_dec: float,
-    comp_ra: NDArray, comp_dec: NDArray,
+    g_ra: float,
+    g_dec: float,
+    comp_ra: NDArray,
+    comp_dec: NDArray,
 ) -> NDArray:
     """3-scale L1-normalised histogram — 78-dim (3 × N_BINS)."""
     r = FOV_RADIUS
-    return np.concatenate([
-        _l1_normalize(extract_radial_bins(g_ra, g_dec, comp_ra, comp_dec, r / 3)),
-        _l1_normalize(extract_radial_bins(g_ra, g_dec, comp_ra, comp_dec, 2 * r / 3)),
-        _l1_normalize(extract_radial_bins(g_ra, g_dec, comp_ra, comp_dec, r)),
-    ]).astype(np.float32)
+    return np.concatenate(
+        [
+            _l1_normalize(extract_radial_bins(g_ra, g_dec, comp_ra, comp_dec, r / 3)),
+            _l1_normalize(
+                extract_radial_bins(g_ra, g_dec, comp_ra, comp_dec, 2 * r / 3)
+            ),
+            _l1_normalize(extract_radial_bins(g_ra, g_dec, comp_ra, comp_dec, r)),
+        ]
+    ).astype(np.float32)
 
 
 def mag_weighted_feature(
-    g_ra: float, g_dec: float,
-    comp_ra: NDArray, comp_dec: NDArray,
+    g_ra: float,
+    g_dec: float,
+    comp_ra: NDArray,
+    comp_dec: NDArray,
     comp_mag: NDArray,
 ) -> NDArray:
     """Magnitude-weighted radial histogram — 26-dim."""
@@ -81,8 +99,10 @@ def mag_weighted_feature(
 
 
 def extract_feature_130(
-    g_ra: float, g_dec: float,
-    comp_ra: NDArray, comp_dec: NDArray,
+    g_ra: float,
+    g_dec: float,
+    comp_ra: NDArray,
+    comp_dec: NDArray,
     comp_mag: NDArray,
 ) -> NDArray:
     """
@@ -94,16 +114,17 @@ def extract_feature_130(
     This is the ONLY function the API and training pipeline should call.
     """
     comp_ra, comp_dec, comp_mag = map(np.asarray, (comp_ra, comp_dec, comp_mag))
-    ms   = multiscale_feature(g_ra, g_dec, comp_ra, comp_dec)
-    mw   = mag_weighted_feature(g_ra, g_dec, comp_ra, comp_dec, comp_mag)
+    ms = multiscale_feature(g_ra, g_dec, comp_ra, comp_dec)
+    mw = mag_weighted_feature(g_ra, g_dec, comp_ra, comp_dec, comp_mag)
     full = extract_radial_bins(g_ra, g_dec, comp_ra, comp_dec)
-    bm   = (full > 0).astype(np.float32)
+    bm = (full > 0).astype(np.float32)
     feat = np.concatenate([ms, mw, bm])
     assert feat.shape == (INPUT_DIM,), f"Expected ({INPUT_DIM},), got {feat.shape}"
     return feat
 
 
 # ── Noise augmentation (used by training/data.py) ─────────────────────────────
+
 
 def apply_positional_noise(
     ra: NDArray, dec: NDArray, sigma_px: float
@@ -113,27 +134,33 @@ def apply_positional_noise(
         return ra.copy(), dec.copy()
     s = sigma_px * DEG_PER_PX
     cos_dec = np.cos(np.radians(dec + 1e-9))
-    ra_n  = (ra  + np.random.normal(0, s, len(ra))  / cos_dec).astype(np.float32)
+    ra_n = (ra + np.random.normal(0, s, len(ra)) / cos_dec).astype(np.float32)
     dec_n = (dec + np.random.normal(0, s, len(dec))).astype(np.float32)
     return ra_n, dec_n
 
 
 def inject_false_stars(
-    ra: NDArray, dec: NDArray, mag: NDArray,
-    n_true: int, rate: float,
-    g_ra: float, g_dec: float,
+    ra: NDArray,
+    dec: NDArray,
+    mag: NDArray,
+    n_true: int,
+    rate: float,
+    g_ra: float,
+    g_dec: float,
     fov: float = FOV_RADIUS,
 ) -> tuple[NDArray, NDArray, NDArray]:
     """Inject uniformly-distributed false stars inside the FOV disk."""
     n_false = int(n_true * rate)
     if n_false == 0:
         return ra.copy(), dec.copy(), mag.copy()
-    out_ra, out_dec, out_mag = [], [], []
+    out_mag = []
+    out_dec: list[float] = []
+    out_ra: list[float] = []
     attempts, max_att = 0, n_false * 30
     while len(out_ra) < n_false and attempts < max_att:
         x = np.random.uniform(-fov, fov)
         y = np.random.uniform(-fov, fov)
-        if x ** 2 + y ** 2 <= fov ** 2:
+        if x**2 + y**2 <= fov**2:
             cos_dec = max(np.cos(np.radians(g_dec)), 1e-9)
             out_ra.append(g_ra + x / cos_dec)
             out_dec.append(g_dec + y)

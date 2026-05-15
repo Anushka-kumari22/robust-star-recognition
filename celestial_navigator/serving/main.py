@@ -12,6 +12,7 @@ Run in production (via Docker CMD):
         --timeout 30 \
         --access-logfile -
 """
+
 import uvicorn
 from celestial_navigator.core.settings import settings
 

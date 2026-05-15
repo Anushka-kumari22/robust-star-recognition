@@ -2,6 +2,7 @@
 StarResidualModel — production definition.
 Import this for training, ONNX export, and checksum verification.
 """
+
 from __future__ import annotations
 
 import torch
@@ -30,7 +31,9 @@ class StarResidualModel(nn.Module):
     class ResBlock(nn.Module):
         def __init__(self, in_dim: int, out_dim: int, dropout: float = 0.25):
             super().__init__()
-            self.proj  = nn.Linear(in_dim, out_dim) if in_dim != out_dim else nn.Identity()
+            self.proj = (
+                nn.Linear(in_dim, out_dim) if in_dim != out_dim else nn.Identity()
+            )
             self.block = nn.Sequential(
                 nn.Linear(in_dim, out_dim),
                 nn.BatchNorm1d(out_dim),

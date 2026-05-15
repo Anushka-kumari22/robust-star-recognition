@@ -20,12 +20,10 @@ import argparse
 import json
 import logging
 import time
-from pathlib import Path
 
 import numpy as np
 from tqdm import tqdm
 
-from celestial_navigator.core.constants import INPUT_DIM
 
 from celestial_navigator.core.features import (
     extract_feature_130,
@@ -94,7 +92,6 @@ def evaluate_condition(
         desc=cfg.name,
         leave=False,
     ):
-
         hip_id = int(row["hip_id"])
 
         if hip_id not in class_to_idx:
@@ -124,7 +121,6 @@ def evaluate_condition(
         # ── Apply noise ───────────────────────────────────────────────
 
         if cfg.sigma_px > 0:
-
             comp_ra, comp_dec = apply_positional_noise(
                 comp_ra,
                 comp_dec,
@@ -132,7 +128,6 @@ def evaluate_condition(
             )
 
         if cfg.false_rate > 0:
-
             comp_ra, comp_dec, comp_mag = inject_false_stars(
                 comp_ra,
                 comp_dec,
@@ -144,7 +139,6 @@ def evaluate_condition(
             )
 
         if cfg.missing_rate > 0:
-
             comp_ra, comp_dec, comp_mag = apply_missing_stars(
                 comp_ra,
                 comp_dec,
@@ -232,7 +226,6 @@ def run_evaluation_suite(
     onnx_paths = sorted(settings.model_dir.glob("*.onnx"))
 
     if not onnx_paths:
-
         raise FileNotFoundError(
             f"No .onnx models in {settings.model_dir}. "
             "Run training first: "
@@ -275,7 +268,6 @@ def run_evaluation_suite(
     results: dict[str, dict] = {}
 
     for cfg in NOISE_CONFIGS:
-
         results[cfg.name] = evaluate_condition(
             ensemble,
             companion_table,
@@ -291,7 +283,6 @@ def run_evaluation_suite(
     failed: list[str] = []
 
     for condition, threshold in THRESHOLDS.items():
-
         acc = results.get(
             condition,
             {},
@@ -312,7 +303,6 @@ def run_evaluation_suite(
         )
 
         if not passed:
-
             failed.append(f"{condition}: " f"{acc:.4f} < {threshold:.3f}")
 
     # ── Save results ─────────────────────────────────────────────────
@@ -339,7 +329,6 @@ def run_evaluation_suite(
     log.info(f"\nResults saved → {out_path}")
 
     if failed:
-
         log.error(
             f"\n🚨 REGRESSION FAILED: " f"{len(failed)} condition(s) below threshold"
         )
@@ -348,7 +337,6 @@ def run_evaluation_suite(
             log.error(f"   {f}")
 
         if fail_below_threshold:
-
             import sys
 
             sys.exit(1)
@@ -360,7 +348,6 @@ def run_evaluation_suite(
 
 
 if __name__ == "__main__":
-
     parser = argparse.ArgumentParser()
 
     parser.add_argument(

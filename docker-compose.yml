@@ -1,0 +1,93 @@
+version: "3.9"
+
+# ── Full local development stack ───────────────────────────────────────────────
+# Usage:
+#   docker compose up          — start everything
+#   docker compose up api      — start only the API
+#   docker compose down -v     — stop and remove volumes
+#
+# Services:
+#   api        — FastAPI star recognition server  → http://localhost:8000
+#   mlflow     — MLflow tracking server           → http://localhost:5000
+#   prometheus — Prometheus metrics scraper       → http://localhost:9090
+
+services:
+
+  # ── Star Recognition API ─────────────────────────────────────────────────────
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: star-api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./artifacts:/app/artifacts:ro    # mount model artifacts (read-only)
+      - ./logs:/app/logs                 # persist inference logs
+    environment:
+      - MODEL_DIR=/app/artifacts
+      - ARTIFACT_DIR=/app/artifacts
+      - LOG_DIR=/app/logs
+      - SERVER_PORT=8000
+      - WORKERS=2
+      - API_KEY=${API_KEY:-}             # empty = auth disabled in dev
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    depends_on:
+      - mlflow
+    restart: unless-stopped
+    networks:
+      - star-net
+
+  # ── MLflow Tracking Server ───────────────────────────────────────────────────
+  mlflow:
+    image: python:3.11-slim
+    container_name: star-mlflow
+    command: >
+      bash -c "pip install mlflow --quiet &&
+               mlflow server
+               --host 0.0.0.0
+               --port 5000
+               --backend-store-uri sqlite:///mlflow.db
+               --default-artifact-root /mlflow/artifacts"
+    ports:
+      - "5000:5000"
+    volumes:
+      - mlflow-data:/mlflow
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+    networks:
+      - star-net
+
+  # ── Prometheus ───────────────────────────────────────────────────────────────
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: star-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.retention.time=7d"
+    restart: unless-stopped
+    networks:
+      - star-net
+
+volumes:
+  mlflow-data:
+  prometheus-data:
+
+networks:
+  star-net:
+    driver: bridge

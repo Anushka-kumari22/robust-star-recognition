@@ -17,6 +17,7 @@ This works in TWO modes:
   DEMO MODE   : no models needed — shows feature extraction only
                 (perfect for showing the project before training is done)
 """
+
 from __future__ import annotations
 
 import json
@@ -27,6 +28,7 @@ from pathlib import Path
 import gradio as gr
 import numpy as np
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
@@ -38,8 +40,9 @@ from celestial_navigator.core.constants import INPUT_DIM
 
 # ── Try loading ensemble (optional) ───────────────────────────────────────────
 ARTIFACT_DIR = Path(os.getenv("ARTIFACT_DIR", "./artifacts"))
-ensemble     = None
+ensemble = None
 id_to_class: dict[int, int] = {}
+
 
 def _try_load_models():
     global ensemble, id_to_class
@@ -48,8 +51,9 @@ def _try_load_models():
         return False
     try:
         from celestial_navigator.serving.ensemble import ONNXEnsemble
+
         ensemble = ONNXEnsemble([str(p) for p in onnx_paths])
-        mapping  = ARTIFACT_DIR / "id_to_class.json"
+        mapping = ARTIFACT_DIR / "id_to_class.json"
         if mapping.exists():
             raw = json.loads(mapping.read_text())
             id_to_class = {int(k): v for k, v in raw.items()}
@@ -58,11 +62,13 @@ def _try_load_models():
         print(f"[demo] Could not load models: {e} — running in demo mode")
         return False
 
+
 MODEL_MODE = _try_load_models()
 print(f"[demo] Running in {'MODEL' if MODEL_MODE else 'DEMO (feature-vis)'} mode")
 
 
 # ── Helper: parse companion table text ────────────────────────────────────────
+
 
 def parse_companions(text: str) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Parse 'RA,Dec,Mag' lines into three numpy arrays."""
@@ -80,7 +86,7 @@ def parse_companions(text: str) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     if not ra_list:
         raise ValueError("No companion stars found — enter at least one line")
     return (
-        np.array(ra_list,  np.float32),
+        np.array(ra_list, np.float32),
         np.array(dec_list, np.float32),
         np.array(mag_list, np.float32),
     )
@@ -88,31 +94,38 @@ def parse_companions(text: str) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
 
 # ── Feature heatmap plot ───────────────────────────────────────────────────────
 
+
 def plot_feature(feat: np.ndarray) -> plt.Figure:
     fig, axes = plt.subplots(1, 3, figsize=(12, 2.5))
     fig.patch.set_facecolor("#0d1117")
 
     segments = [
-        (feat[0:78].reshape(3, 26),  "Multiscale radial\n(3×26)"),
+        (feat[0:78].reshape(3, 26), "Multiscale radial\n(3×26)"),
         (feat[78:104].reshape(1, 26), "Mag-weighted\n(1×26)"),
-        (feat[104:130].reshape(1, 26),"Binary occupancy\n(1×26)"),
+        (feat[104:130].reshape(1, 26), "Binary occupancy\n(1×26)"),
     ]
     cmaps = ["viridis", "plasma", "cividis"]
 
     for ax, (data, title), cmap in zip(axes, segments, cmaps):
         im = ax.imshow(data, aspect="auto", cmap=cmap, interpolation="nearest")
         ax.set_title(title, color="white", fontsize=9, pad=4)
-        ax.set_xticks([]); ax.set_yticks([])
+        ax.set_xticks([])
+        ax.set_yticks([])
         for spine in ax.spines.values():
             spine.set_edgecolor("#30363d")
-        plt.colorbar(im, ax=ax, fraction=0.046, pad=0.04).ax.yaxis.set_tick_params(color="white", labelcolor="white")
+        plt.colorbar(im, ax=ax, fraction=0.046, pad=0.04).ax.yaxis.set_tick_params(
+            color="white", labelcolor="white"
+        )
 
-    fig.suptitle("130-dim rotation-invariant feature vector", color="white", fontsize=11, y=1.02)
+    fig.suptitle(
+        "130-dim rotation-invariant feature vector", color="white", fontsize=11, y=1.02
+    )
     fig.tight_layout()
     return fig
 
 
 # ── Confidence bar chart ───────────────────────────────────────────────────────
+
 
 def plot_confidence(hip_ids: list, probs: list) -> plt.Figure:
     fig, ax = plt.subplots(figsize=(7, 3))
@@ -121,12 +134,22 @@ def plot_confidence(hip_ids: list, probs: list) -> plt.Figure:
 
     labels = [f"HIP {h}" if h > 0 else f"Class {i}" for i, h in enumerate(hip_ids)]
     colors = ["#58a6ff", "#3fb950", "#d2a8ff", "#ffa657", "#f85149"]
-    bars   = ax.barh(labels[::-1], [p * 100 for p in probs[::-1]],
-                     color=colors[:len(probs)][::-1], height=0.5)
+    bars = ax.barh(
+        labels[::-1],
+        [p * 100 for p in probs[::-1]],
+        color=colors[: len(probs)][::-1],
+        height=0.5,
+    )
 
     for bar, prob in zip(bars, probs[::-1]):
-        ax.text(bar.get_width() + 0.5, bar.get_y() + bar.get_height() / 2,
-                f"{prob*100:.1f}%", va="center", color="white", fontsize=9)
+        ax.text(
+            bar.get_width() + 0.5,
+            bar.get_y() + bar.get_height() / 2,
+            f"{prob*100:.1f}%",
+            va="center",
+            color="white",
+            fontsize=9,
+        )
 
     ax.set_xlabel("Confidence (%)", color="white")
     ax.set_xlim(0, 110)
@@ -142,8 +165,10 @@ def plot_confidence(hip_ids: list, probs: list) -> plt.Figure:
 
 # ── Main inference function ────────────────────────────────────────────────────
 
+
 def identify(
-    guide_ra: float, guide_dec: float,
+    guide_ra: float,
+    guide_dec: float,
     companions_text: str,
 ) -> tuple:
     # Parse companions
@@ -165,7 +190,7 @@ def identify(
         try:
             top_idx, top_probs = ensemble.predict_top_k(feat, k=5)
             hip_ids = [id_to_class.get(int(i), -1) for i in top_idx[0]]
-            probs   = top_probs[0].tolist()
+            probs = top_probs[0].tolist()
             conf_plot = plot_confidence(hip_ids, probs)
             result_md = "\n".join(
                 f"**#{r+1}** — HIP {h if h > 0 else '?'} — `{p*100:.2f}%`"
@@ -211,7 +236,6 @@ with gr.Blocks(
     footer { display: none !important; }
     """,
 ) as demo:
-
     gr.Markdown("""
     # 🌟 Robust Star Recognition
     **Rotation-invariant feature learning for star identification**
@@ -224,8 +248,12 @@ with gr.Blocks(
     with gr.Row():
         with gr.Column(scale=1):
             gr.Markdown("### Guide Star")
-            guide_ra  = gr.Number(label="Guide RA (degrees)",  value=83.82, minimum=0,   maximum=360)
-            guide_dec = gr.Number(label="Guide Dec (degrees)", value=-5.39, minimum=-90, maximum=90)
+            guide_ra = gr.Number(
+                label="Guide RA (degrees)", value=83.82, minimum=0, maximum=360
+            )
+            guide_dec = gr.Number(
+                label="Guide Dec (degrees)", value=-5.39, minimum=-90, maximum=90
+            )
 
             gr.Markdown("### Companion Stars")
             gr.Markdown("One per line: `RA, Dec, Magnitude`")
@@ -238,9 +266,9 @@ with gr.Blocks(
             identify_btn = gr.Button("🔭 Identify Star", variant="primary", size="lg")
 
         with gr.Column(scale=2):
-            status_md   = gr.Markdown("*Click Identify Star to run*")
-            feat_plot   = gr.Plot(label="Feature vector visualisation")
-            conf_plot   = gr.Plot(label="Top-5 predictions")
+            status_md = gr.Markdown("*Click Identify Star to run*")
+            feat_plot = gr.Plot(label="Feature vector visualisation")
+            conf_plot = gr.Plot(label="Top-5 predictions")
 
     identify_btn.click(
         fn=identify,
