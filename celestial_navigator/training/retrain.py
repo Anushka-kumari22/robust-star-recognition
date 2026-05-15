@@ -230,7 +230,12 @@ def retrain_from_scratch(cfg: dict = TRAIN_CFG) -> dict:
     if not id_to_class_path.exists():
         raise FileNotFoundError(f"id_to_class.json not found in {settings.artifact_dir}")
     id_to_class = {int(k): v for k, v in json.loads(id_to_class_path.read_text()).items()}
-    class_to_idx = {v: i for i, v in enumerate(sorted(set(id_to_class.values())))}
+    # id_to_class: {class_idx → hip_id}
+# class_to_idx needed by StarDataset: {hip_id → class_idx}
+    class_to_idx = {
+        hip_id: class_idx
+        for class_idx, hip_id in id_to_class.items()
+    }
 
     train_loader, val_loader = build_dataloaders(
         companion_table, class_to_idx,
