@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "celestial-navigator"
+version = "1.0.0"
+description = "Robust star recognition using rotation-invariant feature learning"
+requires-python = ">=3.11"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["celestial_navigator*"]
