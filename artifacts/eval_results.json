@@ -1,0 +1,37 @@
+{
+  "clean": {
+    "top1_accuracy": 1.0,
+    "top5_accuracy": 1.0,
+    "threshold": 0.99,
+    "passed": true,
+    "n_tests": 11530
+  },
+  "light_noise": {
+    "top1_accuracy": 0.99827,
+    "top5_accuracy": 1.0,
+    "threshold": 0.97,
+    "passed": true,
+    "n_tests": 9224
+  },
+  "medium": {
+    "top1_accuracy": 0.99653,
+    "top5_accuracy": 1.0,
+    "threshold": 0.9,
+    "passed": true,
+    "n_tests": 6918
+  },
+  "heavy": {
+    "top1_accuracy": 0.99415,
+    "top5_accuracy": 0.99978,
+    "threshold": 0.75,
+    "passed": true,
+    "n_tests": 4612
+  },
+  "hard_paper_baseline": {
+    "top1_accuracy": 0.97333,
+    "top5_accuracy": 0.99675,
+    "threshold": 0.2,
+    "passed": true,
+    "n_tests": 4612
+  }
+}
