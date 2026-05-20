@@ -34,14 +34,13 @@ from celestial_navigator.core.settings import settings
 structlog.configure(
     processors=[
         structlog.stdlib.add_log_level,
-        structlog.stdlib.add_logger_name,
         structlog.processors.TimeStamper(fmt="iso"),
         structlog.processors.StackInfoRenderer(),
         structlog.processors.JSONRenderer(),
     ],
     wrapper_class=structlog.make_filtering_bound_logger(20),
     context_class=dict,
-    logger_factory=structlog.PrintLoggerFactory(),
+    logger_factory=structlog.stdlib.LoggerFactory(),
 )
 
 log = structlog.get_logger(__name__)
@@ -270,19 +269,19 @@ class StarObservation(BaseModel):
     comp_ra: List[float] = Field(
         ...,
         min_length=1,
-        max_length=500,
+        max_length=2000,
     )
 
     comp_dec: List[float] = Field(
         ...,
         min_length=1,
-        max_length=500,
+        max_length=2000,
     )
 
     comp_mag: List[float] = Field(
         ...,
         min_length=1,
-        max_length=500,
+        max_length=2000,
     )
 
     top_k: int = Field(

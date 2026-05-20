@@ -33,10 +33,10 @@ def export_and_verify(
         model,
         dummy,
         str(out_path),
-        input_names=["star_features"],
+        input_names=["features"],
         output_names=["logits"],
         dynamic_axes={
-            "star_features": {0: "batch"},
+            "features": {0: "batch"},
             "logits": {0: "batch"},
         },
         opset_version=17,
@@ -50,7 +50,7 @@ def export_and_verify(
 
     test_input = np.random.rand(4, INPUT_DIM).astype(np.float32)
 
-    onnx_out = sess.run(["logits"], {"star_features": test_input})[0]
+    onnx_out = sess.run(["logits"], {"features": test_input})[0]
 
     with torch.no_grad():
         pt_out = model(torch.tensor(test_input, device=device)).cpu().numpy()

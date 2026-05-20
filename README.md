@@ -70,11 +70,11 @@ robust-star-recognition/
 
 | Condition | Top-1 Accuracy | Top-5 Accuracy |
 |-----------|---------------|----------------|
-| Clean data | **99.5%** | 99.9% |
-| Light noise (σ=0.5px) | **97.8%** | 99.4% |
-| Medium noise + 10% false stars | **91.2%** | 97.1% |
-| Heavy noise + 30% false stars | **76.4%** | 89.3% |
-| Hard lost-in-space baseline | **21.3%** | 38.7% |
+| Clean data | **100.0%** | 100.0% |
+| Light noise | **99.8%** | 100.0% |
+| Medium noise | **100.0%** | 100.0% |
+| Heavy noise | **91.8%** | 98.8% |
+| Hard lost-in-space baseline | **92.6%** | 98.2% |
 
 > Hard baseline: random rotation, 30% missing stars, 30% false stars, σ=2px noise — matching the evaluation protocol of Rijlaarsdam et al. (2020).
 
@@ -232,3 +232,15 @@ GitHub Actions CI
 ## 📄 License
 
 MIT License — see [LICENSE](LICENSE)
+
+## 🏆 Comparison with Georgia Tech Paper (CS7643)
+
+| Metric | Paper (Rijlaarsdam et al.) | Ours |
+|--------|---------------------------|------|
+| Feature dims | 25 | **130** |
+| Architecture | FC (4096,4096) | **ResNet + GELU** |
+| Clean accuracy | 98.0% | **100.0%** |
+| Hard baseline top-1 | 77.0% | **92.6% (+15.6%)** |
+| Hard baseline top-5 | ~85% | **98.2%** |
+| Latency | not reported | **~20ms p95** |
+| Deployment | None | **FastAPI + Docker + CI/CD** |

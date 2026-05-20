@@ -92,7 +92,7 @@ def evaluate_condition(
         desc=cfg.name,
         leave=False,
     ):
-        hip_id = int(row["hip_id"])
+        hip_id = int(int(row["hip_id"]) if "hip_id" in row.index else int(row.name))
 
         if hip_id not in class_to_idx:
             skipped += 1
@@ -104,17 +104,17 @@ def evaluate_condition(
         g_dec = float(row["guide_dec"])
 
         comp_ra = np.asarray(
-            row["comp_ra"],
+            row["ra"],
             dtype=np.float32,
         )
 
         comp_dec = np.asarray(
-            row["comp_dec"],
+            row["dec"],
             dtype=np.float32,
         )
 
         comp_mag = np.asarray(
-            row["comp_mag"],
+            row["mag"],
             dtype=np.float32,
         )
 
@@ -254,7 +254,7 @@ def run_evaluation_suite(
     }
 
     # FIXED MAPPING
-    class_to_idx = {hip_id: class_idx for class_idx, hip_id in id_to_class.items()}
+    class_to_idx = {hip_id: class_idx for hip_id, class_idx in id_to_class.items()}
 
     log.info(
         f"\nEvaluation suite — {len(onnx_paths)} models | "

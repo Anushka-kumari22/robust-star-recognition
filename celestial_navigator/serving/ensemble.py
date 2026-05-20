@@ -84,7 +84,7 @@ class ONNXEnsemble:
 
         probs = []
         for sess in self.sessions:
-            logits = sess.run(["logits"], {"star_features": features})[0]
+            logits = sess.run(["logits"], {"features": features})[0]
             logits -= logits.max(axis=1, keepdims=True)  # numerical stability
             exp = np.exp(logits)
             probs.append(exp / exp.sum(axis=1, keepdims=True))
@@ -104,7 +104,7 @@ class ONNXEnsemble:
             dummy = np.zeros(
                 (1, self.sessions[0].get_inputs()[0].shape[1] or 130), np.float32
             )
-            self.sessions[0].run(["logits"], {"star_features": dummy})
+            self.sessions[0].run(["logits"], {"features": dummy})
             return True
         except Exception:
             return False
