@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>vs Paper | Robust Star Recognition</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">🌟 Star Recognition</a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="results.html">Results</a></li>
+    <li><a href="architecture.html">Architecture</a></li>
+    <li><a href="comparison.html" class="active">vs Paper</a></li>
+    <li><a href="future.html">Future Work</a></li>
+    <li><a href="team.html">Team</a></li>
+  </ul>
+</nav>
+
+<!-- Paper Comparison -->
+<section id="comparison" style="padding-top:8rem">
+  <div class="section-tag">Research Comparison</div>
+  <h2>We Beat the Paper</h2>
+  <p class="section-sub">
+    Compared against Georgia Tech CS7643 paper (Rijlaarsdam et al., 2020).
+    We improve on every dimension.
+  </p>
+  <div class="compare-grid fade-in">
+    <div class="compare-card ours">
+      <div class="compare-title ours">⭐ Our System</div>
+      <div class="compare-item">
+        <span>Feature dims</span><span class="val">130-dim</span>
+      </div>
+      <div class="compare-item">
+        <span>Architecture</span><span class="val">ResNet + GELU</span>
+      </div>
+      <div class="compare-item">
+        <span>Models</span><span class="val">3-model ensemble</span>
+      </div>
+      <div class="compare-item">
+        <span>Clean accuracy</span><span class="val">100.0%</span>
+      </div>
+      <div class="compare-item">
+        <span>Hard baseline</span><span class="val">92.6% ⭐</span>
+      </div>
+      <div class="compare-item">
+        <span>Hard Top-5</span><span class="val">98.2%</span>
+      </div>
+      <div class="compare-item">
+        <span>Deployment</span><span class="val">Full MLOps</span>
+      </div>
+      <div class="compare-item">
+        <span>API latency</span><span class="val">~20ms p95</span>
+      </div>
+    </div>
+    <div class="compare-card">
+      <div class="compare-title paper">Research Paper</div>
+      <div class="compare-item paper-item">
+        <span>Feature dims</span><span class="val">25-dim</span>
+      </div>
+      <div class="compare-item paper-item">
+        <span>Architecture</span><span class="val">FC (4096,4096)</span>
+      </div>
+      <div class="compare-item paper-item">
+        <span>Models</span><span class="val">Single model</span>
+      </div>
+      <div class="compare-item paper-item">
+        <span>Clean accuracy</span><span class="val">98.0%</span>
+      </div>
+      <div class="compare-item paper-item">
+        <span>Hard baseline</span><span class="val">77.0%</span>
+      </div>
+      <div class="compare-item paper-item">
+        <span>Hard Top-5</span><span class="val">~85%</span>
+      </div>
+      <div class="compare-item paper-item">
+        <span>Deployment</span><span class="val">None</span>
+      </div>
+      <div class="compare-item paper-item">
+        <span>API latency</span><span class="val">Not reported</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>
+    Built with ❤️ using PyTorch, ONNX, FastAPI, and HuggingFace |
+    <a href="https://github.com/Anushka-kumari22/robust-star-recognition">GitHub</a> ·
+    <a href="https://huggingface.co/ANU8SHKA/robust-star-recognition-artifacts">HuggingFace</a> ·
+    Data: <a href="https://www.cosmos.esa.int/web/hipparcos">ESA Hipparcos</a>
+  </p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

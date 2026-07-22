@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Future Work | Robust Star Recognition</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">🌟 Star Recognition</a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="results.html">Results</a></li>
+    <li><a href="architecture.html">Architecture</a></li>
+    <li><a href="comparison.html">vs Paper</a></li>
+    <li><a href="future.html" class="active">Future Work</a></li>
+    <li><a href="team.html">Team</a></li>
+  </ul>
+</nav>
+
+<!-- Future Work -->
+<section id="future" style="padding-top:8rem">
+  <div class="section-tag">Roadmap</div>
+  <h2>Future Improvements</h2>
+  <p class="section-sub">
+    What we would build next to make this even better.
+  </p>
+  <div class="future-grid">
+    <div class="future-card fade-in">
+      <span class="future-tag ml">ML Research</span>
+      <div class="future-title">Graph Neural Networks</div>
+      <div class="future-desc">Model star neighborhoods as graphs where
+        each star is a node. GNNs can learn spatial relationships the
+        histogram can't capture.</div>
+    </div>
+    <div class="future-card fade-in">
+      <span class="future-tag ml">ML Research</span>
+      <div class="future-title">Dynamic Radial Binning</div>
+      <div class="future-desc">Equal-frequency bins instead of equal-width.
+        Concentrates resolution where stars are densest. Directly addresses
+        the paper's Future Scope suggestion.</div>
+    </div>
+    <div class="future-card fade-in">
+      <span class="future-tag ml">ML Research</span>
+      <div class="future-title">Transformer Architecture</div>
+      <div class="future-desc">Treat each companion star as a token.
+        Self-attention can learn which stars matter most for identification.</div>
+    </div>
+    <div class="future-card fade-in">
+      <span class="future-tag research">Research</span>
+      <div class="future-title">Real Satellite Images</div>
+      <div class="future-desc">Train on actual star tracker images from
+        CubeSat missions instead of simulated Hipparcos data. Close the
+        sim-to-real gap.</div>
+    </div>
+    <div class="future-card fade-in">
+      <span class="future-tag research">Research</span>
+      <div class="future-title">Gaia DR3 Catalog</div>
+      <div class="future-desc">Upgrade from Hipparcos (118K stars) to
+        Gaia Data Release 3 (1.8 billion stars). More stars = better
+        coverage for fainter guide stars.</div>
+    </div>
+    <div class="future-card fade-in">
+      <span class="future-tag engineering">Engineering</span>
+      <div class="future-title">Edge Deployment</div>
+      <div class="future-desc">Quantize models to INT8 for deployment
+        on CubeSat flight computers. Target: &lt;1ms inference on ARM
+        Cortex-A processors.</div>
+    </div>
+    <div class="future-card fade-in">
+      <span class="future-tag engineering">Engineering</span>
+      <div class="future-title">Explainability (SHAP)</div>
+      <div class="future-desc">SHAP feature importance to show which
+        of the 130 bins drove each prediction. Critical for satellite
+        mission trust and debugging.</div>
+    </div>
+    <div class="future-card fade-in">
+      <span class="future-tag engineering">Engineering</span>
+      <div class="future-title">Continuous Learning</div>
+      <div class="future-desc">Automated retraining when drift is
+        detected. Fully automated model promotion via shadow mode.
+        Zero-downtime updates.</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>
+    Built with ❤️ using PyTorch, ONNX, FastAPI, and HuggingFace |
+    <a href="https://github.com/Anushka-kumari22/robust-star-recognition">GitHub</a> ·
+    <a href="https://huggingface.co/ANU8SHKA/robust-star-recognition-artifacts">HuggingFace</a> ·
+    Data: <a href="https://www.cosmos.esa.int/web/hipparcos">ESA Hipparcos</a>
+  </p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

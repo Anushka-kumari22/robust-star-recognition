@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Architecture | Robust Star Recognition</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">🌟 Star Recognition</a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="results.html">Results</a></li>
+    <li><a href="architecture.html" class="active">Architecture</a></li>
+    <li><a href="comparison.html">vs Paper</a></li>
+    <li><a href="future.html">Future Work</a></li>
+    <li><a href="team.html">Team</a></li>
+  </ul>
+</nav>
+
+<!-- Architecture -->
+<section id="architecture" style="padding-top:8rem">
+  <div class="section-tag">System Design</div>
+  <h2>Architecture</h2>
+  <p class="section-sub">
+    End-to-end MLOps pipeline from raw star catalog to production API.
+  </p>
+  <div class="arch-cards fade-in">
+    <div class="arch-card">
+      <div class="arch-icon">🌌</div>
+      <div class="arch-title">Real Data</div>
+      <div class="arch-desc">ESA Hipparcos catalog — 118,218 real stars.
+        2,306 guide star classes. No synthetic data.</div>
+    </div>
+    <div class="arch-card">
+      <div class="arch-icon">📐</div>
+      <div class="arch-title">130-dim Features</div>
+      <div class="arch-desc">Rotation-invariant radial histogram.
+        Multiscale + magnitude-weighted + binary occupancy.</div>
+    </div>
+    <div class="arch-card">
+      <div class="arch-icon">🧠</div>
+      <div class="arch-title">ResNet Ensemble</div>
+      <div class="arch-desc">3× StarResidualModel. 5 ResBlocks,
+        GELU activations, ~3M parameters each.</div>
+    </div>
+    <div class="arch-card">
+      <div class="arch-icon">⚡</div>
+      <div class="arch-title">ONNX Inference</div>
+      <div class="arch-desc">Exported to ONNX opset 17. SHA256
+        integrity verified. ~7ms per inference.</div>
+    </div>
+    <div class="arch-card">
+      <div class="arch-icon">🚀</div>
+      <div class="arch-title">FastAPI Server</div>
+      <div class="arch-desc">Auth, validation, trace IDs,
+        Prometheus metrics, structlog JSON logging.</div>
+    </div>
+    <div class="arch-card">
+      <div class="arch-icon">📊</div>
+      <div class="arch-title">Full MLOps</div>
+      <div class="arch-desc">CI/CD, drift monitoring, shadow mode,
+        confidence alerting, HuggingFace Hub registry.</div>
+    </div>
+  </div>
+
+  <h3 style="margin-top:3rem;margin-bottom:1rem">Feature Vector Breakdown</h3>
+  <div class="feature-dims">
+    <div class="dim-block blue">
+      <div class="dim-num">78</div>
+      <div class="dim-label">Multiscale Radial<br>3 scales × 26 bins, L1-normalised</div>
+    </div>
+    <div class="dim-block purple">
+      <div class="dim-num">26</div>
+      <div class="dim-label">Magnitude-Weighted<br>Brightness-weighted histogram</div>
+    </div>
+    <div class="dim-block green">
+      <div class="dim-num">26</div>
+      <div class="dim-label">Binary Occupancy<br>Which bins contain stars</div>
+    </div>
+  </div>
+
+  <h3 style="margin-top:3rem;margin-bottom:1rem">MLOps Pipeline</h3>
+  <div class="pipeline">
+    <div class="pipe-step">Hipparcos Catalog</div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step">Feature Extraction</div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step">Noise Augmentation</div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step">ResNet Training</div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step">ONNX Export</div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step">HuggingFace Hub</div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step">FastAPI + Docker</div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step">Drift Monitoring</div>
+  </div>
+</section>
+
+<footer>
+  <p>
+    Built with ❤️ using PyTorch, ONNX, FastAPI, and HuggingFace |
+    <a href="https://github.com/Anushka-kumari22/robust-star-recognition">GitHub</a> ·
+    <a href="https://huggingface.co/ANU8SHKA/robust-star-recognition-artifacts">HuggingFace</a> ·
+    Data: <a href="https://www.cosmos.esa.int/web/hipparcos">ESA Hipparcos</a>
+  </p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
