@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Results | Robust Star Recognition</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">🌟 Star Recognition</a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="results.html" class="active">Results</a></li>
+    <li><a href="architecture.html">Architecture</a></li>
+    <li><a href="comparison.html">vs Paper</a></li>
+    <li><a href="future.html">Future Work</a></li>
+    <li><a href="team.html">Team</a></li>
+  </ul>
+</nav>
+
+<!-- Results -->
+<section id="results" style="padding-top:8rem">
+  <div class="section-tag">Evaluation Results</div>
+  <h2>Accuracy Across All Noise Conditions</h2>
+  <p class="section-sub">
+    Evaluated on 500 stars per condition using real ESA Hipparcos catalog data.
+    All 5 regression thresholds passed.
+  </p>
+  <div class="results-grid">
+    <div class="result-row header">
+      <div>Condition</div>
+      <div>Top-1</div>
+      <div>Top-5</div>
+      <div>vs Paper</div>
+    </div>
+    <div class="result-row fade-in">
+      <div class="condition">✨ Clean</div>
+      <div class="acc green">100.0%</div>
+      <div class="acc green">100.0%</div>
+      <div><div class="bar-wrap"><div class="bar" data-width="100"></div></div>
+           <div class="vs-paper">+2.0% vs paper</div></div>
+    </div>
+    <div class="result-row fade-in">
+      <div class="condition">💨 Light Noise</div>
+      <div class="acc green">99.8%</div>
+      <div class="acc green">100.0%</div>
+      <div><div class="bar-wrap"><div class="bar" data-width="99.8"></div></div>
+           <div class="vs-paper">+2.8% vs paper</div></div>
+    </div>
+    <div class="result-row fade-in">
+      <div class="condition">🌩 Medium Noise</div>
+      <div class="acc green">100.0%</div>
+      <div class="acc green">100.0%</div>
+      <div><div class="bar-wrap"><div class="bar" data-width="100"></div></div>
+           <div class="vs-paper">+10.0% vs paper</div></div>
+    </div>
+    <div class="result-row fade-in">
+      <div class="condition">⚡ Heavy Noise</div>
+      <div class="acc yellow">91.8%</div>
+      <div class="acc green">98.8%</div>
+      <div><div class="bar-wrap"><div class="bar" data-width="91.8"></div></div>
+           <div class="vs-paper">+15.8% vs paper</div></div>
+    </div>
+    <div class="result-row fade-in">
+      <div class="condition">🚀 Hard Baseline (Lost-in-Space)</div>
+      <div class="acc yellow">92.6%</div>
+      <div class="acc green">98.2%</div>
+      <div><div class="bar-wrap"><div class="bar" data-width="92.6"></div></div>
+           <div class="vs-paper" style="color:var(--blue)">+15.6% vs paper ⭐</div></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>
+    Built with ❤️ using PyTorch, ONNX, FastAPI, and HuggingFace |
+    <a href="https://github.com/Anushka-kumari22/robust-star-recognition">GitHub</a> ·
+    <a href="https://huggingface.co/ANU8SHKA/robust-star-recognition-artifacts">HuggingFace</a> ·
+    Data: <a href="https://www.cosmos.esa.int/web/hipparcos">ESA Hipparcos</a>
+  </p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

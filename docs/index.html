@@ -1,1 +1,83 @@
-# placeholder
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Robust Star Recognition | MLOps Project</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Nav -->
+<nav>
+  <a href="index.html" class="nav-logo">🌟 Star Recognition</a>
+  <ul class="nav-links">
+    <li><a href="index.html" class="active">Home</a></li>
+    <li><a href="results.html">Results</a></li>
+    <li><a href="architecture.html">Architecture</a></li>
+    <li><a href="comparison.html">vs Paper</a></li>
+    <li><a href="future.html">Future Work</a></li>
+    <li><a href="team.html">Team</a></li>
+  </ul>
+</nav>
+
+<!-- Hero -->
+<div class="hero">
+  <div class="badge">MLOps Production Project</div>
+  <h1>Robust Star Recognition</h1>
+  <p class="hero-sub">
+    Rotation-invariant deep learning for satellite star identification.
+    Beats the published research paper by <strong>+15.6%</strong> on the
+    hard lost-in-space baseline.
+  </p>
+  <div class="btn-group">
+    <a href="https://huggingface.co/spaces/ANU8SHKA/robust-star-recognition"
+       class="btn btn-primary" target="_blank">
+      🔭 Try Live Demo
+    </a>
+    <a href="https://github.com/Anushka-kumari22/robust-star-recognition"
+       class="btn btn-outline" target="_blank">
+      ⭐ View on GitHub
+    </a>
+    <a href="https://huggingface.co/ANU8SHKA/robust-star-recognition-artifacts"
+       class="btn btn-outline" target="_blank">
+      🤗 HuggingFace
+    </a>
+  </div>
+  <div class="stats-bar">
+    <div class="stat">
+      <div class="stat-val">92.6%</div>
+      <div class="stat-label">Hard baseline Top-1</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val">+15.6%</div>
+      <div class="stat-label">vs Research Paper</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val">2,306</div>
+      <div class="stat-label">Star Classes</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val">~20ms</div>
+      <div class="stat-label">API Latency p95</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val">3×</div>
+      <div class="stat-label">ONNX Ensemble</div>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer>
+  <p>
+    Built with ❤️ using PyTorch, ONNX, FastAPI, and HuggingFace |
+    <a href="https://github.com/Anushka-kumari22/robust-star-recognition">GitHub</a> ·
+    <a href="https://huggingface.co/ANU8SHKA/robust-star-recognition-artifacts">HuggingFace</a> ·
+    Data: <a href="https://www.cosmos.esa.int/web/hipparcos">ESA Hipparcos</a>
+  </p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
