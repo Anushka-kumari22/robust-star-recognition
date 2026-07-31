@@ -1,0 +1,11 @@
+version: "3.9"
+
+services:
+  api:
+    volumes:
+      - ./celestial_navigator:/app/celestial_navigator
+    environment:
+      - WORKERS=1
+    command: >
+      uvicorn celestial_navigator.serving.api:app
+      --host 0.0.0.0 --port 8000 --reload

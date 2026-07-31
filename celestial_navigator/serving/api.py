@@ -521,3 +521,16 @@ def alerter_stats(_: str = Security(verify_api_key)):
     """
 
     return {"status": "alerter_ready"}
+
+# ── Static demo UI ─────────────────────────────────────────────────────────────
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
+from pathlib import Path
+
+_static = Path(__file__).parent / "static"
+if _static.exists():
+    app.mount("/static", StaticFiles(directory=str(_static)), name="static")
+
+@app.get("/demo")
+def demo_ui():
+    return FileResponse(str(_static / "demo.html"))
