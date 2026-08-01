@@ -521,3 +521,28 @@ def alerter_stats(_: str = Security(verify_api_key)):
     """
 
     return {"status": "alerter_ready"}
+
+# ── Static demo UI ─────────────────────────────────────────────────────────────
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
+from pathlib import Path
+
+_static = Path(__file__).parent / "static"
+if _static.exists():
+    app.mount("/static", StaticFiles(directory=str(_static)), name="static")
+
+@app.get("/demo")
+def demo_ui():
+    return FileResponse(str(_static / "demo.html"))
+
+
+# ── Examples endpoint ──────────────────────────────────────────────────────────
+import json as _json
+
+@app.get("/examples")
+def get_examples():
+    """Returns real training data for demo UI examples."""
+    examples_path = settings.artifact_dir / "examples.json"
+    if not examples_path.exists():
+        raise HTTPException(404, "examples.json not found in artifacts/")
+    return _json.loads(examples_path.read_text())
