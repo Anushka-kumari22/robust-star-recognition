@@ -534,3 +534,15 @@ if _static.exists():
 @app.get("/demo")
 def demo_ui():
     return FileResponse(str(_static / "demo.html"))
+
+
+# ── Examples endpoint ──────────────────────────────────────────────────────────
+import json as _json
+
+@app.get("/examples")
+def get_examples():
+    """Returns real training data for demo UI examples."""
+    examples_path = settings.artifact_dir / "examples.json"
+    if not examples_path.exists():
+        raise HTTPException(404, "examples.json not found in artifacts/")
+    return _json.loads(examples_path.read_text())

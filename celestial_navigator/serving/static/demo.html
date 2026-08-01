@@ -573,6 +573,21 @@ const EXAMPLES = {
 };
 
 function loadExample(name) {
+  // Use real training data if available
+  if (window.REAL_EXAMPLES && window.REAL_EXAMPLES[name]) {
+    const ex = window.REAL_EXAMPLES[name];
+    document.getElementById('guide_ra').value  = ex.guide_ra;
+    document.getElementById('guide_dec').value = ex.guide_dec;
+    // Format companions as text
+    const lines = ex.comp_ra.map((ra, i) =>
+      `${ra.toFixed(4)}, ${ex.comp_dec[i].toFixed(4)}, ${ex.comp_mag[i].toFixed(2)}`
+    ).join('\n');
+    document.getElementById('companions').value = lines;
+    const comps = { ra: ex.comp_ra, dec: ex.comp_dec, mag: ex.comp_mag };
+    drawSky(ex.guide_ra, ex.guide_dec, comps);
+    return;
+  }
+  // Fallback to hardcoded
   const ex = EXAMPLES[name];
   document.getElementById('guide_ra').value  = ex.ra;
   document.getElementById('guide_dec').value = ex.dec;
@@ -720,6 +735,7 @@ window.addEventListener('load', () => {
     comps
   );
   checkHealth();
+  loadRealExamples();
 });
 
 // ── Update sky on input change ────────────────────────────────────────────────
@@ -735,6 +751,19 @@ window.addEventListener('load', () => {
 });
 
 // ── API health check ──────────────────────────────────────────────────────────
+// ── Load real examples from API ───────────────────────────────────────────────
+async function loadRealExamples() {
+  try {
+    const r = await fetch(`${API}/examples`);
+    if (!r.ok) return;
+    const data = await r.json();
+    window.REAL_EXAMPLES = data;
+    console.log('Real examples loaded:', Object.keys(data));
+  } catch(e) {
+    console.log('Could not load examples from API, using defaults');
+  }
+}
+
 async function checkHealth() {
   const dot  = document.getElementById('status-dot');
   const text = document.getElementById('status-text');
