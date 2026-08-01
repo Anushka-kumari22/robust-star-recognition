@@ -269,19 +269,19 @@ class StarObservation(BaseModel):
     comp_ra: List[float] = Field(
         ...,
         min_length=1,
-        max_length=2000,
+        max_length=5000,
     )
 
     comp_dec: List[float] = Field(
         ...,
         min_length=1,
-        max_length=2000,
+        max_length=5000,
     )
 
     comp_mag: List[float] = Field(
         ...,
         min_length=1,
-        max_length=2000,
+        max_length=5000,
     )
 
     top_k: int = Field(
