@@ -9,6 +9,7 @@ Download:
     python scripts/hf_artifacts.py download
 """
 
+import shutil
 import sys
 from pathlib import Path
 
@@ -39,11 +40,23 @@ def upload():
 def download():
     LOCAL_DIR.mkdir(parents=True, exist_ok=True)
 
+    existing_examples = LOCAL_DIR / "examples.json"
+    if existing_examples.exists():
+        backup_path = LOCAL_DIR / "examples.json.bak"
+        shutil.copy2(existing_examples, backup_path)
+
+    ignore_patterns = ["examples.json"] if existing_examples.exists() else None
+
     snapshot_download(
         repo_id=REPO_ID,
         repo_type="model",
         local_dir=str(LOCAL_DIR),
+        ignore_patterns=ignore_patterns,
     )
+
+    if existing_examples.exists():
+        shutil.copy2(backup_path, existing_examples)
+        backup_path.unlink(missing_ok=True)
 
     print(f"Downloaded {REPO_ID} → {LOCAL_DIR}")
 
