@@ -534,7 +534,10 @@ if _static.exists():
 @app.get("/demo")
 def demo_ui():
     return FileResponse(str(_static / "demo.html"))
-
+    
+@app.get("/atlas")
+def atlas():
+    return FileResponse(str(_static / "star_atlas.html"))
 
 # ── Examples endpoint ──────────────────────────────────────────────────────────
 import json as _json
