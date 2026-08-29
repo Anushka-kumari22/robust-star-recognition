@@ -1,32 +1,42 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Star Recognition — Live Demo</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@300;400;500;600&display=swap');
 
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    :root {
-      --space:    #060a12;
-      --deep:     #0b1120;
-      --panel:    #111827;
-      --edge:     #1e2d45;
-      --dim:      #2a3f5f;
-      --text:     #e8f0fe;
-      --muted:    #6b84a8;
-      --star:     #ffd97d;
-      --blue:     #4f9fff;
-      --green:    #34d399;
-      --red:      #f87171;
-      --purple:   #a78bfa;
-      --mono:     'Space Mono', monospace;
-      --sans:     'Inter', sans-serif;
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
 
-    html { scroll-behavior: smooth; }
+    :root {
+      --space: #060a12;
+      --deep: #0b1120;
+      --panel: #111827;
+      --edge: #1e2d45;
+      --dim: #2a3f5f;
+      --text: #e8f0fe;
+      --muted: #6b84a8;
+      --star: #ffd97d;
+      --blue: #4f9fff;
+      --green: #34d399;
+      --red: #f87171;
+      --purple: #a78bfa;
+      --mono: 'Space Mono', monospace;
+      --sans: 'Inter', sans-serif;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       font-family: var(--sans);
       background: var(--space);
@@ -37,13 +47,16 @@
 
     /* ── Star field background ── */
     #starfield {
-      position: fixed; inset: 0; z-index: 0;
+      position: fixed;
+      inset: 0;
+      z-index: 0;
       pointer-events: none;
     }
 
     /* ── Layout ── */
     .app {
-      position: relative; z-index: 1;
+      position: relative;
+      z-index: 1;
       max-width: 1200px;
       margin: 0 auto;
       padding: 2rem 1.5rem 4rem;
@@ -56,6 +69,7 @@
       border-bottom: 1px solid var(--edge);
       margin-bottom: 2.5rem;
     }
+
     .header-eyebrow {
       font-family: var(--mono);
       font-size: .72rem;
@@ -64,6 +78,7 @@
       text-transform: uppercase;
       margin-bottom: 1rem;
     }
+
     header h1 {
       font-size: clamp(1.8rem, 4vw, 2.8rem);
       font-weight: 600;
@@ -71,7 +86,11 @@
       line-height: 1.15;
       margin-bottom: .8rem;
     }
-    header h1 span { color: var(--star); }
+
+    header h1 span {
+      color: var(--star);
+    }
+
     .header-sub {
       color: var(--muted);
       font-size: .95rem;
@@ -79,24 +98,37 @@
       margin: 0 auto 1.5rem;
       line-height: 1.6;
     }
+
     .accuracy-badge {
       display: inline-flex;
       align-items: center;
       gap: .5rem;
-      background: rgba(52,211,153,.1);
-      border: 1px solid rgba(52,211,153,.25);
+      background: rgba(52, 211, 153, .1);
+      border: 1px solid rgba(52, 211, 153, .25);
       border-radius: 999px;
       padding: .3rem 1rem;
       font-size: .82rem;
       color: var(--green);
       font-family: var(--mono);
     }
+
     .accuracy-badge::before {
       content: '●';
       font-size: .6rem;
       animation: pulse 2s infinite;
     }
-    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1
+      }
+
+      50% {
+        opacity: .3
+      }
+    }
 
     /* ── Main grid ── */
     .main-grid {
@@ -113,6 +145,7 @@
       border-radius: 12px;
       overflow: hidden;
     }
+
     .panel-header {
       padding: 1rem 1.25rem;
       border-bottom: 1px solid var(--edge);
@@ -120,11 +153,14 @@
       align-items: center;
       gap: .6rem;
     }
+
     .panel-dot {
-      width: 8px; height: 8px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       background: var(--blue);
     }
+
     .panel-title {
       font-family: var(--mono);
       font-size: .78rem;
@@ -132,10 +168,16 @@
       color: var(--muted);
       text-transform: uppercase;
     }
-    .panel-body { padding: 1.25rem; }
+
+    .panel-body {
+      padding: 1.25rem;
+    }
 
     /* ── Form ── */
-    .field { margin-bottom: 1.1rem; }
+    .field {
+      margin-bottom: 1.1rem;
+    }
+
     label {
       display: block;
       font-size: .78rem;
@@ -145,7 +187,9 @@
       text-transform: uppercase;
       margin-bottom: .4rem;
     }
-    input[type="number"], textarea {
+
+    input[type="number"],
+    textarea {
       width: 100%;
       background: var(--deep);
       border: 1px solid var(--edge);
@@ -157,9 +201,17 @@
       outline: none;
       transition: border-color .2s;
     }
+
     input[type="number"]:focus,
-    textarea:focus { border-color: var(--blue); }
-    textarea { resize: vertical; min-height: 140px; line-height: 1.6; }
+    textarea:focus {
+      border-color: var(--blue);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 140px;
+      line-height: 1.6;
+    }
 
     .field-row {
       display: grid;
@@ -180,6 +232,7 @@
       flex-wrap: wrap;
       margin-bottom: 1.1rem;
     }
+
     .example-btn {
       background: var(--deep);
       border: 1px solid var(--edge);
@@ -191,6 +244,7 @@
       cursor: pointer;
       transition: all .2s;
     }
+
     .example-btn:hover {
       border-color: var(--star);
       color: var(--star);
@@ -215,23 +269,32 @@
       gap: .5rem;
       margin-top: .5rem;
     }
+
     .submit-btn:hover:not(:disabled) {
       background: #79bbff;
       transform: translateY(-1px);
     }
+
     .submit-btn:disabled {
       opacity: .5;
       cursor: not-allowed;
     }
+
     .spinner {
-      width: 16px; height: 16px;
-      border: 2px solid rgba(0,0,0,.3);
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(0, 0, 0, .3);
       border-top-color: #000;
       border-radius: 50%;
       animation: spin .7s linear infinite;
       display: none;
     }
-    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
 
     /* ── Sky canvas ── */
     #sky-canvas {
@@ -243,20 +306,27 @@
     }
 
     /* ── Results ── */
-    .result-panel { margin-top: 1.5rem; }
+    .result-panel {
+      margin-top: 1.5rem;
+    }
+
     .result-state {
       padding: 3rem 1.5rem;
       text-align: center;
       color: var(--muted);
       font-size: .9rem;
     }
-    .result-state .icon { font-size: 2.5rem; margin-bottom: .8rem; }
+
+    .result-state .icon {
+      font-size: 2.5rem;
+      margin-bottom: .8rem;
+    }
 
     /* ── Top prediction ── */
     .top-prediction {
       background: linear-gradient(135deg,
-        rgba(79,159,255,.08) 0%, rgba(79,159,255,.03) 100%);
-      border: 1px solid rgba(79,159,255,.2);
+          rgba(79, 159, 255, .08) 0%, rgba(79, 159, 255, .03) 100%);
+      border: 1px solid rgba(79, 159, 255, .2);
       border-radius: 10px;
       padding: 1.25rem;
       margin-bottom: 1rem;
@@ -264,6 +334,7 @@
       align-items: center;
       gap: 1.25rem;
     }
+
     .hip-badge {
       background: var(--blue);
       color: var(--space);
@@ -275,28 +346,42 @@
       white-space: nowrap;
       flex-shrink: 0;
     }
+
     .prediction-info h3 {
       font-size: 1.3rem;
       font-weight: 600;
       margin-bottom: .2rem;
     }
+
     .prediction-info .sub {
       font-size: .82rem;
       color: var(--muted);
     }
+
     .conf-pill {
       margin-left: auto;
       flex-shrink: 0;
       text-align: center;
     }
+
     .conf-val {
       font-family: var(--mono);
       font-size: 1.4rem;
       font-weight: 700;
     }
-    .conf-val.high { color: var(--green); }
-    .conf-val.mid  { color: var(--star); }
-    .conf-val.low  { color: var(--red); }
+
+    .conf-val.high {
+      color: var(--green);
+    }
+
+    .conf-val.mid {
+      color: var(--star);
+    }
+
+    .conf-val.low {
+      color: var(--red);
+    }
+
     .conf-label {
       font-size: .7rem;
       color: var(--muted);
@@ -305,7 +390,10 @@
     }
 
     /* ── Top-5 bars ── */
-    .candidates { margin-bottom: 1rem; }
+    .candidates {
+      margin-bottom: 1rem;
+    }
+
     .candidates-title {
       font-family: var(--mono);
       font-size: .72rem;
@@ -314,6 +402,7 @@
       text-transform: uppercase;
       margin-bottom: .7rem;
     }
+
     .candidate {
       display: grid;
       grid-template-columns: 90px 1fr 55px;
@@ -321,41 +410,59 @@
       gap: .6rem;
       margin-bottom: .45rem;
     }
+
     .cand-hip {
       font-family: var(--mono);
       font-size: .78rem;
       color: var(--muted);
     }
-    .cand-hip.top { color: var(--blue); font-weight: 700; }
+
+    .cand-hip.top {
+      color: var(--blue);
+      font-weight: 700;
+    }
+
     .cand-bar-wrap {
       background: var(--deep);
       border-radius: 999px;
       height: 6px;
       overflow: hidden;
     }
+
     .cand-bar {
       height: 100%;
       border-radius: 999px;
-      transition: width .8s cubic-bezier(.4,0,.2,1);
+      transition: width .8s cubic-bezier(.4, 0, .2, 1);
       width: 0;
     }
-    .cand-bar.top { background: var(--blue); }
-    .cand-bar.rest { background: var(--dim); }
+
+    .cand-bar.top {
+      background: var(--blue);
+    }
+
+    .cand-bar.rest {
+      background: var(--dim);
+    }
+
     .cand-pct {
       font-family: var(--mono);
       font-size: .75rem;
       color: var(--muted);
       text-align: right;
     }
-    .cand-pct.top { color: var(--blue); }
+
+    .cand-pct.top {
+      color: var(--blue);
+    }
 
     /* ── Stats row ── */
     .stats-row {
       display: grid;
-      grid-template-columns: repeat(3,1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: .75rem;
       margin-bottom: 1rem;
     }
+
     .stat-box {
       background: var(--deep);
       border: 1px solid var(--edge);
@@ -363,12 +470,14 @@
       padding: .8rem;
       text-align: center;
     }
+
     .stat-box .val {
       font-family: var(--mono);
       font-size: 1.1rem;
       font-weight: 700;
       color: var(--text);
     }
+
     .stat-box .lbl {
       font-size: .7rem;
       color: var(--muted);
@@ -387,19 +496,22 @@
       gap: .5rem;
       margin-bottom: 1rem;
     }
+
     .alert.warn {
-      background: rgba(248,113,113,.08);
-      border: 1px solid rgba(248,113,113,.2);
+      background: rgba(248, 113, 113, .08);
+      border: 1px solid rgba(248, 113, 113, .2);
       color: var(--red);
     }
+
     .alert.ok {
-      background: rgba(52,211,153,.08);
-      border: 1px solid rgba(52,211,153,.2);
+      background: rgba(52, 211, 153, .08);
+      border: 1px solid rgba(52, 211, 153, .2);
       color: var(--green);
     }
+
     .alert.err {
-      background: rgba(248,113,113,.1);
-      border: 1px solid rgba(248,113,113,.3);
+      background: rgba(248, 113, 113, .1);
+      border: 1px solid rgba(248, 113, 113, .3);
       color: var(--red);
     }
 
@@ -423,72 +535,81 @@
       padding-top: 1rem;
       border-top: 1px solid var(--edge);
     }
+
     .status-dot {
-      width: 7px; height: 7px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       background: var(--dim);
       transition: background .3s;
     }
-    .status-dot.ok  { background: var(--green); }
-    .status-dot.err { background: var(--red); }
+
+    .status-dot.ok {
+      background: var(--green);
+    }
+
+    .status-dot.err {
+      background: var(--red);
+    }
 
     @media (max-width: 860px) {
-      .main-grid { grid-template-columns: 1fr; }
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
+
 <body>
 
-<!-- Animated star field -->
-<canvas id="starfield"></canvas>
+  <!-- Animated star field -->
+  <canvas id="starfield"></canvas>
 
-<div class="app">
-  <header>
-    <div class="header-eyebrow">ESA Hipparcos · 2,306 Stars · ONNX Ensemble</div>
-    <h1>Which star is the satellite<br>looking at<span>?</span></h1>
-    <p class="header-sub">
-      Enter a guide star's position and the surrounding visible stars.
-      The system identifies which star it is using rotation-invariant
-      feature learning — even with sensor noise and false detections.
-    </p>
-    <span class="accuracy-badge">92.6% accuracy on hard lost-in-space baseline</span>
-  </header>
+  <div class="app">
+    <header>
+      <div class="header-eyebrow">ESA Hipparcos · 2,306 Stars · ONNX Ensemble</div>
+      <h1>Which star is the satellite<br>looking at<span>?</span></h1>
+      <p class="header-sub">
+        Enter a guide star's position and the surrounding visible stars.
+        The system identifies which star it is using rotation-invariant
+        feature learning — even with sensor noise and false detections.
+      </p>
+      <span class="accuracy-badge">92.6% accuracy on hard lost-in-space baseline</span>
+    </header>
 
-  <div class="main-grid">
+    <div class="main-grid">
 
-    <!-- Left: Input panel -->
-    <div>
-      <div class="panel">
-        <div class="panel-header">
-          <div class="panel-dot"></div>
-          <span class="panel-title">Star Observation</span>
-        </div>
-        <div class="panel-body">
-
-          <div class="examples">
-            <span style="font-size:.73rem;color:var(--muted);align-self:center">Try:</span>
-            <button class="example-btn" onclick="loadExample('betelgeuse')">Betelgeuse</button>
-            <button class="example-btn" onclick="loadExample('sirius')">Sirius</button>
-            <button class="example-btn" onclick="loadExample('polaris')">Polaris</button>
+      <!-- Left: Input panel -->
+      <div>
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-dot"></div>
+            <span class="panel-title">Star Observation</span>
           </div>
+          <div class="panel-body">
 
-          <div class="field">
-            <label>Guide Star — Right Ascension (°)</label>
-            <input type="number" id="guide_ra" value="88.7929"
-                   min="0" max="360" step="0.0001"/>
-            <div class="hint">0 – 360 degrees</div>
-          </div>
+            <div class="examples">
+              <span style="font-size:.73rem;color:var(--muted);align-self:center">Try:</span>
+              <button class="example-btn" onclick="loadExample('betelgeuse')">Betelgeuse</button>
+              <button class="example-btn" onclick="loadExample('sirius')">Sirius</button>
+              <button class="example-btn" onclick="loadExample('polaris')">Polaris</button>
+            </div>
 
-          <div class="field">
-            <label>Guide Star — Declination (°)</label>
-            <input type="number" id="guide_dec" value="7.4070"
-                   min="-90" max="90" step="0.0001"/>
-            <div class="hint">−90 – +90 degrees</div>
-          </div>
+            <div class="field">
+              <label>Guide Star — Right Ascension (°)</label>
+              <input type="number" id="guide_ra" value="88.7929" min="0" max="360" step="0.0001" />
+              <div class="hint">0 – 360 degrees</div>
+            </div>
 
-          <div class="field">
-            <label>Companion Stars (RA, Dec, Magnitude — one per line)</label>
-            <textarea id="companions" placeholder="83.5, -5.8, 2.1
+            <div class="field">
+              <label>Guide Star — Declination (°)</label>
+              <input type="number" id="guide_dec" value="7.4070" min="-90" max="90" step="0.0001" />
+              <div class="hint">−90 – +90 degrees</div>
+            </div>
+
+            <div class="field">
+              <label>Companion Stars (RA, Dec, Magnitude — one per line)</label>
+              <textarea id="companions" placeholder="83.5, -5.8, 2.1
 84.1, -6.2, 3.4
 82.9, -4.9, 4.1">81.28, -1.94, 0.45
 84.05, -1.20, 1.65
@@ -497,354 +618,353 @@
 83.86, 9.93, 2.76
 81.57, 6.35, 1.50
 78.63, -8.20, 3.20</textarea>
-            <div class="hint">Companion stars visible within 8.5° field of view</div>
-          </div>
+              <div class="hint">Companion stars visible within 8.5° field of view</div>
+            </div>
 
-          <button class="submit-btn" id="submit-btn" onclick="identify()">
-            <div class="spinner" id="spinner"></div>
-            <span id="btn-text">🔭 Identify Star</span>
-          </button>
+            <button class="submit-btn" id="submit-btn" onclick="identify()">
+              <div class="spinner" id="spinner"></div>
+              <span id="btn-text">🔭 Identify Star</span>
+            </button>
 
-          <div class="api-status">
-            <div class="status-dot" id="status-dot"></div>
-            <span id="status-text">Checking API...</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Right: Visualisation + Results -->
-    <div>
-      <!-- Sky map -->
-      <div class="panel" style="margin-bottom:1.5rem">
-        <div class="panel-header">
-          <div class="panel-dot" style="background:var(--star)"></div>
-          <span class="panel-title">Sky View — 8.5° Field of View</span>
-        </div>
-        <div class="panel-body" style="padding:.75rem">
-          <canvas id="sky-canvas" height="300"></canvas>
-        </div>
-      </div>
-
-      <!-- Results -->
-      <div class="panel result-panel">
-        <div class="panel-header">
-          <div class="panel-dot" style="background:var(--green)"></div>
-          <span class="panel-title">Identification Result</span>
-        </div>
-        <div class="panel-body">
-          <div id="result-area">
-            <div class="result-state">
-              <div class="icon">🌌</div>
-              <div>Enter star coordinates and click<br><strong>Identify Star</strong> to run inference</div>
+            <div class="api-status">
+              <div class="status-dot" id="status-dot"></div>
+              <span id="status-text">Checking API...</span>
             </div>
           </div>
         </div>
       </div>
+
+      <!-- Right: Visualisation + Results -->
+      <div>
+        <!-- Sky map -->
+        <div class="panel" style="margin-bottom:1.5rem">
+          <div class="panel-header">
+            <div class="panel-dot" style="background:var(--star)"></div>
+            <span class="panel-title">Sky View — 8.5° Field of View</span>
+          </div>
+          <div class="panel-body" style="padding:.75rem">
+            <canvas id="sky-canvas" height="300"></canvas>
+          </div>
+        </div>
+
+        <!-- Results -->
+        <div class="panel result-panel">
+          <div class="panel-header">
+            <div class="panel-dot" style="background:var(--green)"></div>
+            <span class="panel-title">Identification Result</span>
+          </div>
+          <div class="panel-body">
+            <div id="result-area">
+              <div class="result-state">
+                <div class="icon">🌌</div>
+                <div>Enter star coordinates and click<br><strong>Identify Star</strong> to run inference</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
     </div>
-
   </div>
-</div>
 
-<script>
-// ── Config ────────────────────────────────────────────────────────────────────
-const API = window.location.hostname === 'localhost' ||
-            window.location.hostname === '127.0.0.1'
-  ? 'http://localhost:8000'
-  : '';   // same origin when deployed
+  <script>
+    // ── Config ────────────────────────────────────────────────────────────────────
+    const API = window.location.hostname === 'localhost' ||
+      window.location.hostname === '127.0.0.1'
+      ? 'http://localhost:8000'
+      : '';   // same origin when deployed
 
-// ── Known stars for examples ──────────────────────────────────────────────────
-const EXAMPLES = {
-  betelgeuse: {
-    ra: 88.7929, dec: 7.4070,
-    name: 'Betelgeuse',
-    companions: `81.28, -1.94, 0.45\n84.05, -1.20, 1.65\n82.06, -5.91, 2.07\n86.94, -9.67, 1.70\n83.86, 9.93, 2.76\n81.57, 6.35, 1.50\n78.63, -8.20, 3.20`
-  },
-  sirius: {
-    ra: 101.287, dec: -16.716,
-    name: 'Sirius',
-    companions: `97.96, -17.96, 3.60\n100.98, -14.68, 3.75\n102.46, -20.88, 4.10\n103.83, -14.93, 4.50\n98.45, -12.13, 3.90\n105.43, -18.54, 4.20`
-  },
-  polaris: {
-    ra: 37.9529, dec: 89.2641,
-    name: 'Polaris',
-    companions: `263.05, 86.59, 4.25\n344.43, 88.13, 4.35\n94.70, 89.00, 5.02\n185.59, 86.44, 3.97\n60.18, 87.43, 4.80`
-  }
-};
-
-function loadExample(name) {
-  // Use real training data if available
-  if (window.REAL_EXAMPLES && window.REAL_EXAMPLES[name]) {
-    const ex = window.REAL_EXAMPLES[name];
-    document.getElementById('guide_ra').value  = ex.guide_ra;
-    document.getElementById('guide_dec').value = ex.guide_dec;
-    // Format companions as text
-    const lines = ex.comp_ra.map((ra, i) =>
-      `${ra.toFixed(4)}, ${ex.comp_dec[i].toFixed(4)}, ${ex.comp_mag[i].toFixed(2)}`
-    ).join('\n');
-    document.getElementById('companions').value = lines;
-    const comps = { ra: ex.comp_ra, dec: ex.comp_dec, mag: ex.comp_mag };
-    drawSky(ex.guide_ra, ex.guide_dec, comps);
-    return;
-  }
-  // Fallback to hardcoded
-  const ex = EXAMPLES[name];
-  document.getElementById('guide_ra').value  = ex.ra;
-  document.getElementById('guide_dec').value = ex.dec;
-  document.getElementById('companions').value = ex.companions;
-  drawSky(ex.ra, ex.dec, parseCompanions(ex.companions));
-}
-
-// ── Parse companion text ──────────────────────────────────────────────────────
-function parseCompanions(text) {
-  const out = { ra: [], dec: [], mag: [] };
-  for (const line of text.trim().split('\n')) {
-    const parts = line.split(',').map(s => s.trim());
-    if (parts.length === 3) {
-      const [ra, dec, mag] = parts.map(Number);
-      if (!isNaN(ra) && !isNaN(dec) && !isNaN(mag)) {
-        out.ra.push(ra); out.dec.push(dec); out.mag.push(mag);
+    // ── Known stars for examples ──────────────────────────────────────────────────
+    const EXAMPLES = {
+      betelgeuse: {
+        ra: 88.7929, dec: 7.4070,
+        name: 'Betelgeuse',
+        companions: `81.28, -1.94, 0.45\n84.05, -1.20, 1.65\n82.06, -5.91, 2.07\n86.94, -9.67, 1.70\n83.86, 9.93, 2.76\n81.57, 6.35, 1.50\n78.63, -8.20, 3.20`
+      },
+      sirius: {
+        ra: 101.287, dec: -16.716,
+        name: 'Sirius',
+        companions: `97.96, -17.96, 3.60\n100.98, -14.68, 3.75\n102.46, -20.88, 4.10\n103.83, -14.93, 4.50\n98.45, -12.13, 3.90\n105.43, -18.54, 4.20`
+      },
+      polaris: {
+        ra: 37.9529, dec: 89.2641,
+        name: 'Polaris',
+        companions: `263.05, 86.59, 4.25\n344.43, 88.13, 4.35\n94.70, 89.00, 5.02\n185.59, 86.44, 3.97\n60.18, 87.43, 4.80`
       }
-    }
-  }
-  return out;
-}
-
-// ── Sky canvas ────────────────────────────────────────────────────────────────
-function drawSky(gRa, gDec, comps, predHip = null, topProb = null) {
-  const canvas = document.getElementById('sky-canvas');
-  const W = canvas.offsetWidth;
-  const H = 300;
-  canvas.width  = W;
-  canvas.height = H;
-  const ctx = canvas.getContext('2d');
-
-  // Background
-  const bg = ctx.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.max(W,H)/2);
-  bg.addColorStop(0, '#0e1929');
-  bg.addColorStop(1, '#060a12');
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, W, H);
-
-  // FOV circle
-  const R = Math.min(W, H) / 2 - 20;
-  ctx.beginPath();
-  ctx.arc(W/2, H/2, R, 0, Math.PI*2);
-  ctx.strokeStyle = '#1e2d45';
-  ctx.lineWidth = 1;
-  ctx.stroke();
-
-  // Rings at 1/3 and 2/3 FOV
-  [0.33, 0.66].forEach(f => {
-    ctx.beginPath();
-    ctx.arc(W/2, H/2, R*f, 0, Math.PI*2);
-    ctx.strokeStyle = '#111e2d';
-    ctx.lineWidth = .5;
-    ctx.stroke();
-  });
-
-  // FOV = 8.5 degrees
-  const FOV = 8.5;
-
-  function toCanvas(ra, dec) {
-    const dra  = (ra  - gRa)  * Math.cos(gDec * Math.PI / 180);
-    const ddec = (dec - gDec);
-    const dist = Math.sqrt(dra*dra + ddec*ddec);
-    const ang  = Math.atan2(dra, ddec);
-    const r    = (dist / FOV) * R;
-    return {
-      x: W/2 + r * Math.sin(ang),
-      y: H/2 - r * Math.cos(ang),
-      r: r, dist: dist
     };
-  }
 
-  // Companion stars
-  comps.ra.forEach((ra, i) => {
-    const p   = toCanvas(ra, comps.dec[i]);
-    if (p.dist > FOV) return;
-    const mag = comps.mag[i];
-    const sz  = Math.max(1.5, 4.5 - mag * 0.5);
-    const alpha = Math.min(1, Math.max(0.3, 1 - (p.dist / FOV) * 0.4));
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, sz, 0, Math.PI*2);
-    ctx.fillStyle = `rgba(180,210,255,${alpha})`;
-    ctx.fill();
-    // Glow
-    const glow = ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,sz*3);
-    glow.addColorStop(0, `rgba(100,160,255,${alpha*0.3})`);
-    glow.addColorStop(1, 'transparent');
-    ctx.beginPath();
-    ctx.arc(p.x,p.y,sz*3,0,Math.PI*2);
-    ctx.fillStyle = glow;
-    ctx.fill();
-  });
-
-  // Guide star (center)
-  const glow = ctx.createRadialGradient(W/2,H/2,0,W/2,H/2,22);
-  glow.addColorStop(0,'rgba(255,217,125,0.6)');
-  glow.addColorStop(1,'transparent');
-  ctx.beginPath();
-  ctx.arc(W/2,H/2,22,0,Math.PI*2);
-  ctx.fillStyle = glow;
-  ctx.fill();
-
-  ctx.beginPath();
-  ctx.arc(W/2,H/2,6,0,Math.PI*2);
-  ctx.fillStyle = '#ffd97d';
-  ctx.fill();
-
-  // Crosshair
-  ctx.strokeStyle = 'rgba(255,217,125,0.4)';
-  ctx.lineWidth = 1;
-  ctx.setLineDash([4,4]);
-  ctx.beginPath();
-  ctx.moveTo(W/2-18,H/2); ctx.lineTo(W/2+18,H/2);
-  ctx.moveTo(W/2,H/2-18); ctx.lineTo(W/2,H/2+18);
-  ctx.stroke();
-  ctx.setLineDash([]);
-
-  // Labels
-  ctx.font = '11px Space Mono, monospace';
-  ctx.fillStyle = '#ffd97d';
-  ctx.fillText('Guide star', W/2+10, H/2-10);
-
-  if (predHip) {
-    ctx.font = 'bold 13px Space Mono, monospace';
-    ctx.fillStyle = '#4f9fff';
-    ctx.fillText(`HIP ${predHip}`, W/2+10, H/2+20);
-    if (topProb) {
-      ctx.font = '11px Space Mono, monospace';
-      ctx.fillStyle = '#34d399';
-      ctx.fillText(`${(topProb*100).toFixed(1)}% confidence`, W/2+10, H/2+36);
+    function loadExample(name) {
+      // Use real training data if available
+      if (window.REAL_EXAMPLES && window.REAL_EXAMPLES[name]) {
+        const ex = window.REAL_EXAMPLES[name];
+        document.getElementById('guide_ra').value = ex.guide_ra;
+        document.getElementById('guide_dec').value = ex.guide_dec;
+        // Format companions as text
+        const lines = ex.comp_ra.map((ra, i) =>
+          `${ra.toFixed(4)}, ${ex.comp_dec[i].toFixed(4)}, ${ex.comp_mag[i].toFixed(2)}`
+        ).join('\n');
+        document.getElementById('companions').value = lines;
+        const comps = { ra: ex.comp_ra, dec: ex.comp_dec, mag: ex.comp_mag };
+        drawSky(ex.guide_ra, ex.guide_dec, comps);
+        return;
+      }
+      // Fallback to hardcoded
+      const ex = EXAMPLES[name];
+      document.getElementById('guide_ra').value = ex.ra;
+      document.getElementById('guide_dec').value = ex.dec;
+      document.getElementById('companions').value = ex.companions;
+      drawSky(ex.ra, ex.dec, parseCompanions(ex.companions));
     }
-  }
 
-  // FOV label
-  ctx.font = '10px Inter, sans-serif';
-  ctx.fillStyle = '#2a3f5f';
-  ctx.fillText('8.5° FOV', 8, H-8);
-}
+    // ── Parse companion text ──────────────────────────────────────────────────────
+    function parseCompanions(text) {
+      const out = { ra: [], dec: [], mag: [] };
+      for (const line of text.trim().split('\n')) {
+        const parts = line.split(',').map(s => s.trim());
+        if (parts.length === 3) {
+          const [ra, dec, mag] = parts.map(Number);
+          if (!isNaN(ra) && !isNaN(dec) && !isNaN(mag)) {
+            out.ra.push(ra); out.dec.push(dec); out.mag.push(mag);
+          }
+        }
+      }
+      return out;
+    }
 
-// ── Draw initial sky ──────────────────────────────────────────────────────────
-window.addEventListener('load', () => {
-  const comps = parseCompanions(document.getElementById('companions').value);
-  drawSky(
-    parseFloat(document.getElementById('guide_ra').value),
-    parseFloat(document.getElementById('guide_dec').value),
-    comps
-  );
-  checkHealth();
-  loadRealExamples();
-});
+    // ── Sky canvas ────────────────────────────────────────────────────────────────
+    function drawSky(gRa, gDec, comps, predHip = null, topProb = null) {
+      const canvas = document.getElementById('sky-canvas');
+      const W = canvas.offsetWidth;
+      const H = 300;
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
 
-// ── Update sky on input change ────────────────────────────────────────────────
-['guide_ra','guide_dec','companions'].forEach(id => {
-  document.getElementById(id).addEventListener('input', () => {
-    const comps = parseCompanions(document.getElementById('companions').value);
-    drawSky(
-      parseFloat(document.getElementById('guide_ra').value) || 0,
-      parseFloat(document.getElementById('guide_dec').value) || 0,
-      comps
-    );
-  });
-});
+      // Background
+      const bg = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.max(W, H) / 2);
+      bg.addColorStop(0, '#0e1929');
+      bg.addColorStop(1, '#060a12');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
 
-// ── API health check ──────────────────────────────────────────────────────────
-// ── Load real examples from API ───────────────────────────────────────────────
-async function loadRealExamples() {
-  try {
-    const r = await fetch(`${API}/examples`);
-    if (!r.ok) return;
-    const data = await r.json();
-    window.REAL_EXAMPLES = data;
-    console.log('Real examples loaded:', Object.keys(data));
-  } catch(e) {
-    console.log('Could not load examples from API, using defaults');
-  }
-}
+      // FOV circle
+      const R = Math.min(W, H) / 2 - 20;
+      ctx.beginPath();
+      ctx.arc(W / 2, H / 2, R, 0, Math.PI * 2);
+      ctx.strokeStyle = '#1e2d45';
+      ctx.lineWidth = 1;
+      ctx.stroke();
 
-async function checkHealth() {
-  const dot  = document.getElementById('status-dot');
-  const text = document.getElementById('status-text');
-  try {
-    const r = await fetch(`${API}/health`);
-    if (r.ok) {
-      const d = await r.json();
-      dot.className  = 'status-dot ok';
-      text.textContent = `API ready · ${d.n_models} models · ${d.n_classes} stars`;
-    } else throw new Error();
-  } catch {
-    dot.className  = 'status-dot err';
-    text.textContent = 'API offline — start with: python -m celestial_navigator.serving.main';
-  }
-}
+      // Rings at 1/3 and 2/3 FOV
+      [0.33, 0.66].forEach(f => {
+        ctx.beginPath();
+        ctx.arc(W / 2, H / 2, R * f, 0, Math.PI * 2);
+        ctx.strokeStyle = '#111e2d';
+        ctx.lineWidth = .5;
+        ctx.stroke();
+      });
 
-// ── HIP ID → star name lookup ─────────────────────────────────────────────────
-const HIP_NAMES = {
-  27989: 'Betelgeuse',   32349: 'Sirius',     11767: 'Polaris',
-  69673: 'Arcturus',     37279: 'Procyon',     24436: 'Rigel',
-  30438: 'Canopus',      97649: 'Altair',      91262: 'Vega',
-  65474: 'Spica',        60718: 'Antares',     113368: 'Fomalhaut',
-  25336: 'Bellatrix',    26727: 'Elnath',       25930: 'Mintaka',
-  26311: 'Alnilam',      26063: 'Alnitak',      27366: 'Saiph',
-};
+      // FOV = 8.5 degrees
+      const FOV = 8.5;
 
-function hipName(hip) {
-  return HIP_NAMES[hip] ? `${HIP_NAMES[hip]} (HIP ${hip})` : `HIP ${hip}`;
-}
+      function toCanvas(ra, dec) {
+        const dra = (ra - gRa) * Math.cos(gDec * Math.PI / 180);
+        const ddec = (dec - gDec);
+        const dist = Math.sqrt(dra * dra + ddec * ddec);
+        const ang = Math.atan2(dra, ddec);
+        const r = (dist / FOV) * R;
+        return {
+          x: W / 2 + r * Math.sin(ang),
+          y: H / 2 - r * Math.cos(ang),
+          r: r, dist: dist
+        };
+      }
 
-// ── Main identify function ────────────────────────────────────────────────────
-async function identify() {
-  const btn     = document.getElementById('submit-btn');
-  const spinner = document.getElementById('spinner');
-  const btnText = document.getElementById('btn-text');
-  const area    = document.getElementById('result-area');
+      // Companion stars
+      comps.ra.forEach((ra, i) => {
+        const p = toCanvas(ra, comps.dec[i]);
+        if (p.dist > FOV) return;
+        const mag = comps.mag[i];
+        const sz = Math.max(1.5, 4.5 - mag * 0.5);
+        const alpha = Math.min(1, Math.max(0.3, 1 - (p.dist / FOV) * 0.4));
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, sz, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(180,210,255,${alpha})`;
+        ctx.fill();
+        // Glow
+        const glow = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, sz * 3);
+        glow.addColorStop(0, `rgba(100,160,255,${alpha * 0.3})`);
+        glow.addColorStop(1, 'transparent');
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, sz * 3, 0, Math.PI * 2);
+        ctx.fillStyle = glow;
+        ctx.fill();
+      });
 
-  // Parse
-  const gRa  = parseFloat(document.getElementById('guide_ra').value);
-  const gDec = parseFloat(document.getElementById('guide_dec').value);
-  const comps = parseCompanions(document.getElementById('companions').value);
+      // Guide star (center)
+      const glow = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, 22);
+      glow.addColorStop(0, 'rgba(255,217,125,0.6)');
+      glow.addColorStop(1, 'transparent');
+      ctx.beginPath();
+      ctx.arc(W / 2, H / 2, 22, 0, Math.PI * 2);
+      ctx.fillStyle = glow;
+      ctx.fill();
 
-  if (comps.ra.length === 0) {
-    area.innerHTML = `<div class="alert err">⚠ No valid companion stars — enter at least one line as RA, Dec, Magnitude</div>`;
-    return;
-  }
+      ctx.beginPath();
+      ctx.arc(W / 2, H / 2, 6, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffd97d';
+      ctx.fill();
 
-  // Loading state
-  btn.disabled   = true;
-  spinner.style.display = 'block';
-  btnText.textContent   = 'Running inference...';
-  area.innerHTML = `<div class="result-state"><div class="icon">⚙️</div><div>Running 3-model ensemble inference...</div></div>`;
+      // Crosshair
+      ctx.strokeStyle = 'rgba(255,217,125,0.4)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(W / 2 - 18, H / 2); ctx.lineTo(W / 2 + 18, H / 2);
+      ctx.moveTo(W / 2, H / 2 - 18); ctx.lineTo(W / 2, H / 2 + 18);
+      ctx.stroke();
+      ctx.setLineDash([]);
 
-  // Draw sky (no result yet)
-  drawSky(gRa, gDec, comps);
+      // Labels
+      ctx.font = '11px Space Mono, monospace';
+      ctx.fillStyle = '#ffd97d';
+      ctx.fillText('Guide star', W / 2 + 10, H / 2 - 10);
 
-  try {
-    const res = await fetch(`${API}/identify`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        guide_ra:  gRa,
-        guide_dec: gDec,
-        comp_ra:   comps.ra,
-        comp_dec:  comps.dec,
-        comp_mag:  comps.mag,
-        top_k: 5
-      })
+      if (predHip) {
+        ctx.font = 'bold 13px Space Mono, monospace';
+        ctx.fillStyle = '#4f9fff';
+        ctx.fillText(`HIP ${predHip}`, W / 2 + 10, H / 2 + 20);
+        if (topProb) {
+          ctx.font = '11px Space Mono, monospace';
+          ctx.fillStyle = '#34d399';
+          ctx.fillText(`${(topProb * 100).toFixed(1)}% confidence`, W / 2 + 10, H / 2 + 36);
+        }
+      }
+
+      // FOV label
+      ctx.font = '10px Inter, sans-serif';
+      ctx.fillStyle = '#2a3f5f';
+      ctx.fillText('8.5° FOV', 8, H - 8);
+    }
+
+    // ── Draw initial sky ──────────────────────────────────────────────────────────
+    window.addEventListener('load', async () => {
+      checkHealth();
+
+      // Load FULL examples first
+      await loadRealExamples();
+
+      // Then load Betelgeuse using FULL data
+      loadExample('betelgeuse');
     });
 
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.detail || `HTTP ${res.status}`);
+    // ── Update sky on input change ────────────────────────────────────────────────
+    ['guide_ra', 'guide_dec', 'companions'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => {
+        const comps = parseCompanions(document.getElementById('companions').value);
+        drawSky(
+          parseFloat(document.getElementById('guide_ra').value) || 0,
+          parseFloat(document.getElementById('guide_dec').value) || 0,
+          comps
+        );
+      });
+    });
+
+    // ── API health check ──────────────────────────────────────────────────────────
+    // ── Load real examples from API ───────────────────────────────────────────────
+    async function loadRealExamples() {
+      try {
+        const r = await fetch(`${API}/examples`);
+        if (!r.ok) return;
+        const data = await r.json();
+        window.REAL_EXAMPLES = data;
+        console.log('Real examples loaded:', Object.keys(data));
+      } catch (e) {
+        console.log('Could not load examples from API, using defaults');
+      }
     }
 
-    const data = await res.json();
-    renderResults(data, gRa, gDec, comps);
-    drawSky(gRa, gDec, comps, data.guide_hip_ids[0], data.probabilities[0]);
+    async function checkHealth() {
+      const dot = document.getElementById('status-dot');
+      const text = document.getElementById('status-text');
+      try {
+        const r = await fetch(`${API}/health`);
+        if (r.ok) {
+          const d = await r.json();
+          dot.className = 'status-dot ok';
+          text.textContent = `API ready · ${d.n_models} models · ${d.n_classes} stars`;
+        } else throw new Error();
+      } catch {
+        dot.className = 'status-dot err';
+        text.textContent = 'API offline — start with: python -m celestial_navigator.serving.main';
+      }
+    }
 
-  } catch (e) {
-    area.innerHTML = `
+    // ── HIP ID → star name lookup ─────────────────────────────────────────────────
+    const HIP_NAMES = {
+      27989: 'Betelgeuse', 32349: 'Sirius', 11767: 'Polaris',
+      69673: 'Arcturus', 37279: 'Procyon', 24436: 'Rigel',
+      30438: 'Canopus', 97649: 'Altair', 91262: 'Vega',
+      65474: 'Spica', 60718: 'Antares', 113368: 'Fomalhaut',
+      25336: 'Bellatrix', 26727: 'Elnath', 25930: 'Mintaka',
+      26311: 'Alnilam', 26063: 'Alnitak', 27366: 'Saiph',
+    };
+
+    function hipName(hip) {
+      return HIP_NAMES[hip] ? `${HIP_NAMES[hip]} (HIP ${hip})` : `HIP ${hip}`;
+    }
+
+    // ── Main identify function ────────────────────────────────────────────────────
+    async function identify() {
+      const btn = document.getElementById('submit-btn');
+      const spinner = document.getElementById('spinner');
+      const btnText = document.getElementById('btn-text');
+      const area = document.getElementById('result-area');
+
+      // Parse
+      const gRa = parseFloat(document.getElementById('guide_ra').value);
+      const gDec = parseFloat(document.getElementById('guide_dec').value);
+      const comps = parseCompanions(document.getElementById('companions').value);
+
+      if (comps.ra.length === 0) {
+        area.innerHTML = `<div class="alert err">⚠ No valid companion stars — enter at least one line as RA, Dec, Magnitude</div>`;
+        return;
+      }
+
+      // Loading state
+      btn.disabled = true;
+      spinner.style.display = 'block';
+      btnText.textContent = 'Running inference...';
+      area.innerHTML = `<div class="result-state"><div class="icon">⚙️</div><div>Running 3-model ensemble inference...</div></div>`;
+
+      // Draw sky (no result yet)
+      drawSky(gRa, gDec, comps);
+
+      try {
+        const res = await fetch(`${API}/identify`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            guide_ra: gRa,
+            guide_dec: gDec,
+            comp_ra: comps.ra,
+            comp_dec: comps.dec,
+            comp_mag: comps.mag,
+            top_k: 5
+          })
+        });
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.detail || `HTTP ${res.status}`);
+        }
+
+        const data = await res.json();
+        renderResults(data, gRa, gDec, comps);
+        drawSky(gRa, gDec, comps, data.guide_hip_ids[0], data.probabilities[0]);
+
+      } catch (e) {
+        area.innerHTML = `
       <div class="alert err">
         ❌ ${e.message.includes('fetch') ? 'Cannot reach API — is the server running?' : e.message}
       </div>
@@ -856,40 +976,40 @@ async function identify() {
           </code>
         </div>
       </div>`;
-  } finally {
-    btn.disabled = false;
-    spinner.style.display = 'none';
-    btnText.textContent = '🔭 Identify Star';
-  }
-}
+      } finally {
+        btn.disabled = false;
+        spinner.style.display = 'none';
+        btnText.textContent = '🔭 Identify Star';
+      }
+    }
 
-// ── Render results ────────────────────────────────────────────────────────────
-function renderResults(data, gRa, gDec, comps) {
-  const hip0  = data.guide_hip_ids[0];
-  const prob0 = data.probabilities[0];
-  const pct0  = (prob0 * 100).toFixed(1);
-  const confClass = prob0 >= 0.7 ? 'high' : prob0 >= 0.4 ? 'mid' : 'low';
-  const name  = hipName(hip0);
-  const traceId = data.trace_id || '';
+    // ── Render results ────────────────────────────────────────────────────────────
+    function renderResults(data, gRa, gDec, comps) {
+      const hip0 = data.guide_hip_ids[0];
+      const prob0 = data.probabilities[0];
+      const pct0 = (prob0 * 100).toFixed(1);
+      const confClass = prob0 >= 0.7 ? 'high' : prob0 >= 0.4 ? 'mid' : 'low';
+      const name = hipName(hip0);
+      const traceId = data.trace_id || '';
 
-  const alertHtml = data.low_confidence
-    ? `<div class="alert warn">⚠ Low confidence — result may be uncertain. Try adding more companion stars.</div>`
-    : `<div class="alert ok">✓ High confidence identification</div>`;
+      const alertHtml = data.low_confidence
+        ? `<div class="alert warn">⚠ Low confidence — result may be uncertain. Try adding more companion stars.</div>`
+        : `<div class="alert ok">✓ High confidence identification</div>`;
 
-  const barsHtml = data.guide_hip_ids.map((hip, i) => {
-    const pct = (data.probabilities[i] * 100).toFixed(1);
-    const w   = (data.probabilities[i] / data.probabilities[0] * 100).toFixed(1);
-    return `
+      const barsHtml = data.guide_hip_ids.map((hip, i) => {
+        const pct = (data.probabilities[i] * 100).toFixed(1);
+        const w = (data.probabilities[i] / data.probabilities[0] * 100).toFixed(1);
+        return `
       <div class="candidate">
-        <div class="cand-hip ${i===0?'top':''}">${hipName(hip)}</div>
+        <div class="cand-hip ${i === 0 ? 'top' : ''}">${hipName(hip)}</div>
         <div class="cand-bar-wrap">
-          <div class="cand-bar ${i===0?'top':'rest'}" style="width:${w}%"></div>
+          <div class="cand-bar ${i === 0 ? 'top' : 'rest'}" style="width:${w}%"></div>
         </div>
-        <div class="cand-pct ${i===0?'top':''}">${pct}%</div>
+        <div class="cand-pct ${i === 0 ? 'top' : ''}">${pct}%</div>
       </div>`;
-  }).join('');
+      }).join('');
 
-  document.getElementById('result-area').innerHTML = `
+      document.getElementById('result-area').innerHTML = `
     ${alertHtml}
     <div class="top-prediction">
       <div class="hip-badge">HIP ${hip0}</div>
@@ -929,54 +1049,55 @@ function renderResults(data, gRa, gDec, comps) {
     <div class="trace-info">trace: ${traceId}</div>
   `;
 
-  // Animate bars
-  setTimeout(() => {
-    document.querySelectorAll('.cand-bar').forEach(b => {
-      b.style.width = b.style.width;
-    });
-  }, 50);
-}
+      // Animate bars
+      setTimeout(() => {
+        document.querySelectorAll('.cand-bar').forEach(b => {
+          b.style.width = b.style.width;
+        });
+      }, 50);
+    }
 
-// ── Animated starfield background ────────────────────────────────────────────
-(function() {
-  const canvas = document.getElementById('starfield');
-  const ctx = canvas.getContext('2d');
-  let stars = [];
+    // ── Animated starfield background ────────────────────────────────────────────
+    (function () {
+      const canvas = document.getElementById('starfield');
+      const ctx = canvas.getContext('2d');
+      let stars = [];
 
-  function resize() {
-    canvas.width  = window.innerWidth;
-    canvas.height = window.innerHeight;
-  }
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
 
-  function init() {
-    resize();
-    stars = Array.from({length: 180}, () => ({
-      x: Math.random() * canvas.width,
-      y: Math.random() * canvas.height,
-      r: Math.random() * 1.2 + 0.2,
-      a: Math.random(),
-      s: Math.random() * .008 + .002,
-      p: Math.random() * Math.PI * 2,
-    }));
-  }
+      function init() {
+        resize();
+        stars = Array.from({ length: 180 }, () => ({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: Math.random() * 1.2 + 0.2,
+          a: Math.random(),
+          s: Math.random() * .008 + .002,
+          p: Math.random() * Math.PI * 2,
+        }));
+      }
 
-  function draw() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    stars.forEach(s => {
-      s.p += s.s;
-      const alpha = s.a * (0.4 + 0.6 * Math.sin(s.p));
-      ctx.beginPath();
-      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(200,220,255,${alpha})`;
-      ctx.fill();
-    });
-    requestAnimationFrame(draw);
-  }
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        stars.forEach(s => {
+          s.p += s.s;
+          const alpha = s.a * (0.4 + 0.6 * Math.sin(s.p));
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(200,220,255,${alpha})`;
+          ctx.fill();
+        });
+        requestAnimationFrame(draw);
+      }
 
-  window.addEventListener('resize', () => { resize(); });
-  init();
-  draw();
-})();
-</script>
+      window.addEventListener('resize', () => { resize(); });
+      init();
+      draw();
+    })();
+  </script>
 </body>
+
 </html>
