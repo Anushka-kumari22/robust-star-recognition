@@ -15,8 +15,7 @@ A guide-star identification prototype using a **130-dimensional rotation-invaria
 1. Open [the local Atlas](http://127.0.0.1:8000/atlas).
 2. Enter a HIP ID or choose **Browse catalog**. The catalog lists **2,306 guide stars** from the companion table. Search by HIP ID or by name where available.
 3. Load a field to update the sky preview, then choose **Identify Star** to get the model's ranked predictions. Try Vega (**HIP 91262**, **731 companions**) or use the Betelgeuse, Sirius, and Polaris presets.
-
-The original hosted [demo](https://robust-star-recognition-rqip.onrender.com/demo) and [showcase](https://anushka-kumari22.github.io/robust-star-recognition) are separate entry points. Use the local Atlas to try the features documented here.
+The original hosted [demo](https://robust-star-recognition.onrender.com/atlas) and [showcase](https://anushka-kumari22.github.io/robust-star-recognition) are separate entry points. Use the local Atlas to try the features documented here.
 
 ## Benchmark results
 
