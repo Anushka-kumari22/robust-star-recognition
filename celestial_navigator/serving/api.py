@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import time
 import uuid
+from functools import lru_cache
 from typing import List
 
 import numpy as np
@@ -549,3 +550,39 @@ def get_examples():
     if not examples_path.exists():
         raise HTTPException(404, "examples.json not found in artifacts/")
     return _json.loads(examples_path.read_text())
+
+
+@lru_cache(maxsize=1)
+def load_hip_fields():
+    import pyarrow.parquet as parquet
+
+    path = settings.artifact_dir / "companion_table.parquet"
+    schema = parquet.read_schema(path)
+    companion_columns = ("comp_ra", "comp_dec", "comp_mag")
+    if all(name in schema.names for name in companion_columns):
+        source_columns = companion_columns
+    else:
+        source_columns = ("ra", "dec", "mag")
+    guide_columns = ("hip_id", "guide_ra", "guide_dec")
+    table = parquet.read_table(path, columns=[*guide_columns, *source_columns])
+    table = table.rename_columns([*guide_columns, *companion_columns])
+    return table, {hip: i for i, hip in enumerate(table["hip_id"].to_pylist())}
+
+
+@app.get("/stars/{hip_id}")
+def get_hip_field(hip_id: int, _: str = Security(verify_api_key)):
+    """Load an example observation by its known Hipparcos ID."""
+    try:
+        table, index = load_hip_fields()
+    except (ImportError, OSError, ValueError) as exc:
+        log.warning("hip_fields_unavailable", error=str(exc))
+        raise HTTPException(503, "Companion-star data is unavailable") from exc
+
+    if hip_id not in index:
+        raise HTTPException(404, "HIP ID is absent from the companion table")
+    if hip_id not in id_to_class:
+        raise HTTPException(404, "HIP ID has no trained model class")
+
+    field = {name: table[name][index[hip_id]].as_py() for name in table.column_names}
+    observation = StarObservation(**field)
+    return {"hip_id": hip_id, **observation.model_dump(exclude={"top_k"})}
